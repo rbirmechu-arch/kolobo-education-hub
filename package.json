@@ -1,0 +1,16 @@
+
+{
+  "name": "kolobo-education-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kolobo Education Hub Android App",
+  "scripts": {
+    "build": "echo Building Kolobo Education Hub"
+  },
+  "dependencies": {
+    "@capacitor/core": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}
