@@ -1,5 +1,6 @@
+
 {
-  "appId": "com.kolobo.educationhub",
+  "appId": "com.kolobo.educationhub.v2",
   "appName": "Kolobo Education Hub",
   "webDir": "www"
 }
