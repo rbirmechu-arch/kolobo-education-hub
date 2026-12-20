@@ -18,7 +18,6 @@
     <h1>KOLOBO</h1>
     <h2>EDUCATION HUB</h2>
     <p>Your Learning Journey Starts Here.</p>
-
     <button id="startBtn">Get Started →</button>
 
     <footer>
@@ -28,6 +27,119 @@
     </footer>
   </main>
 
+  <!-- AUTHENTICATION PAGE -->
+  <main class="auth-container" id="authPage" hidden>
+
+    <div class="auth-logo">🎓</div>
+    <h1>Welcome to <span>KOLOBO</span></h1>
+    <p class="auth-subtitle">Your future starts with learning.</p>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="auth-tab active">Login</button>
+      <button id="signupTab" class="auth-tab">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="auth-form">
+
+      <h2>Welcome Back!</h2>
+      <p>Login to continue learning.</p>
+
+      <label for="loginEmail">Email Address</label>
+      <input
+        type="email"
+        id="loginEmail"
+        placeholder="Enter your email"
+        required
+      >
+
+      <label for="loginPassword">Password</label>
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Enter your password"
+        required
+      >
+
+      <button type="submit" class="primary-btn">
+        Login →
+      </button>
+
+      <p class="switch-text">
+        Don't have an account?
+        <button type="button" id="goSignup">Sign Up</button>
+      </p>
+
+    </form>
+
+    <!-- SIGN UP FORM -->
+    <form id="signupForm" class="auth-form" hidden>
+
+      <h2>Create Account</h2>
+      <p>Join the Kolobo learning community.</p>
+
+      <label for="fullName">Full Name</label>
+      <input
+        type="text"
+        id="fullName"
+        placeholder="Enter your full name"
+        required
+      >
+
+      <label for="signupEmail">Email Address</label>
+      <input
+        type="email"
+        id="signupEmail"
+        placeholder="Enter your email"
+        required
+      >
+
+      <label for="grade">Grade</label>
+      <select id="grade" required>
+        <option value="">Select your grade</option>
+        <option value="Grade 9">Grade 9</option>
+        <option value="Grade 10">Grade 10</option>
+        <option value="Grade 11">Grade 11</option>
+        <option value="Grade 12">Grade 12</option>
+      </select>
+
+      <label for="signupPassword">Create Password</label>
+      <input
+        type="password"
+        id="signupPassword"
+        placeholder="Create a password"
+        minlength="8"
+        required
+      >
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Confirm your password"
+        minlength="8"
+        required
+      >
+
+      <button type="submit" class="primary-btn">
+        Create Account →
+      </button>
+
+      <p class="switch-text">
+        Already have an account?
+        <button type="button" id="goLogin">Login</button>
+      </p>
+
+    </form>
+
+    <p id="authMessage" role="status"></p>
+
+    <footer class="auth-footer">
+      © 2026 Kolobo Education Hub
+    </footer>
+
+  </main>
+
   <!-- DASHBOARD PAGE -->
   <main class="dashboard" id="dashboardPage" hidden>
 
@@ -35,6 +147,7 @@
       <div>
         <p class="welcome-text">WELCOME TO</p>
         <h1>KOLOBO <span>HUB</span></h1>
+        <p id="studentGreeting">Hello, Student!</p>
       </div>
       <div class="profile-icon">👤</div>
     </header>
@@ -57,9 +170,21 @@
       </div>
 
       <div class="feature-card">
+        <div class="feature-icon">🎥</div>
+        <h3>Video Lessons</h3>
+        <p>Learn from teachers</p>
+      </div>
+
+      <div class="feature-card">
         <div class="feature-icon">📝</div>
-        <h3>Exams</h3>
+        <h3>Quiz & Exams</h3>
         <p>Practice tests</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>Kolobo AI</h3>
+        <p>Your study assistant</p>
       </div>
 
       <div class="feature-card">
@@ -69,12 +194,14 @@
       </div>
 
       <div class="feature-card">
-        <div class="feature-icon">👤</div>
-        <h3>Profile</h3>
-        <p>Your account</p>
+        <div class="feature-icon">📅</div>
+        <h3>Study Planner</h3>
+        <p>Organize your studies</p>
       </div>
 
     </section>
+
+    <button id="logoutBtn" class="logout-btn">Log Out</button>
 
     <footer class="dashboard-footer">
       © 2026 Kolobo Education Hub
@@ -83,5 +210,6 @@
   </main>
 
   <script src="js/script.js"></script>
+
 </body>
 </html>
