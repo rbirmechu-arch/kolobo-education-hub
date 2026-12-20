@@ -1,0 +1,327 @@
+
+/* =========================================
+   KOLOBO EDUCATION HUB
+   PREMIUM 3D NEON BLUE DESIGN
+   ANDROID APP INTERFACE
+========================================= */
+
+:root {
+  --bg: #020817;
+  --blue: #087cff;
+  --cyan: #00e5ff;
+  --white: #f4f9ff;
+  --glass: rgba(10, 35, 70, .78);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 85% 20%, #064a9c55, transparent 35%),
+    radial-gradient(circle at 10% 85%, #005bba44, transparent 35%),
+    linear-gradient(145deg, #01040e, #04152e 55%, #020817);
+  overflow-x: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* WELCOME SCREEN */
+
+.welcome-card {
+  width: min(92%, 450px);
+  margin: 10vh auto;
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px solid #00baff88;
+  border-radius: 30px;
+  background: linear-gradient(
+    145deg,
+    rgba(14, 54, 105, .9),
+    rgba(3, 12, 30, .97)
+  );
+  box-shadow:
+    0 25px 60px #000b,
+    0 0 35px #008cff55,
+    inset 0 1px 2px #ffffff44;
+  backdrop-filter: blur(20px);
+  animation: appear .8s ease;
+}
+
+.logo {
+  width: 95px;
+  height: 95px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 22px;
+  font-size: 48px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #087cff, #03183b);
+  box-shadow:
+    0 0 35px #008cffaa,
+    inset 0 2px 5px #ffffff66;
+  transform: perspective(300px) rotateX(10deg);
+}
+
+.welcome-card h1 {
+  font-size: 42px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 25px #00aaff;
+}
+
+.welcome-card h2 {
+  margin-top: 8px;
+  color: var(--cyan);
+  font-size: 17px;
+  letter-spacing: 4px;
+}
+
+.welcome-card p {
+  margin: 25px 0;
+  color: #c3ddff;
+  line-height: 1.6;
+}
+
+#startBtn {
+  width: 100%;
+  padding: 17px;
+  border: 1px solid #8ceaff;
+  border-radius: 17px;
+  color: white;
+  font-size: 17px;
+  font-weight: 800;
+  background: linear-gradient(110deg, #075bdf, #00cfff);
+  box-shadow:
+    0 10px 30px #008cff77,
+    inset 0 2px 3px #ffffff88;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+#startBtn:active {
+  transform: scale(.96);
+}
+
+.welcome-card footer {
+  margin-top: 28px;
+  color: #829fbe;
+  font-size: 11px;
+  line-height: 2;
+}
+
+/* DASHBOARD */
+
+.dashboard {
+  width: 100%;
+  max-width: 700px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 25px 17px 45px;
+  animation: appear .7s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* HEADER */
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.welcome-text {
+  margin-bottom: 7px;
+  color: #8acbff;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.dashboard-header h1 {
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+.dashboard-header h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 18px #00baff;
+}
+
+.profile-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #00baff;
+  border-radius: 18px;
+  font-size: 24px;
+  background: linear-gradient(145deg, #164d89, #06152e);
+  box-shadow: 0 0 25px #008cff66;
+}
+
+/* HERO CARD */
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  padding: 27px 22px;
+  border: 1px solid #24baff99;
+  border-radius: 27px;
+  background:
+    radial-gradient(circle at 85% 15%, #087bdf99, transparent 38%),
+    linear-gradient(135deg, #124c86, #06152e 75%);
+  box-shadow:
+    0 20px 45px #0009,
+    0 0 25px #008cff44,
+    inset 0 1px 3px #ffffff55;
+}
+
+.hero-small {
+  color: #8ceaff;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.hero-card h2 {
+  position: relative;
+  z-index: 1;
+  margin: 15px 0;
+  font-size: 32px;
+  line-height: 1.2;
+  text-shadow: 0 4px 15px #0009;
+}
+
+.hero-card p {
+  max-width: 75%;
+  color: #c8e1ff;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hero-icon {
+  position: absolute;
+  right: 17px;
+  bottom: 18px;
+  font-size: 65px;
+  filter: drop-shadow(0 0 18px #00cfff);
+  transform: rotate(-12deg);
+}
+
+/* LEARNING CENTER */
+
+.section-title {
+  margin: 32px 0 18px;
+  font-size: 21px;
+  text-shadow: 0 0 15px #008cff66;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 155px;
+  padding: 19px 15px;
+  border: 1px solid #1974b8;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 58, 100, .95),
+    rgba(4, 15, 34, .98)
+  );
+  box-shadow:
+    0 12px 28px #0008,
+    inset 0 1px 2px #ffffff33;
+  transition: .3s ease;
+}
+
+.feature-card::before {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  right: -50px;
+  top: -50px;
+  border-radius: 50%;
+  background: #00aaff66;
+  filter: blur(25px);
+}
+
+.feature-card:active {
+  transform: scale(.96);
+  box-shadow: 0 0 25px #008cff88;
+}
+
+.feature-icon {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 13px;
+  font-size: 34px;
+  filter: drop-shadow(0 0 12px #00aaff);
+}
+
+.feature-card h3 {
+  position: relative;
+  z-index: 1;
+  margin: 5px 0;
+  font-size: 17px;
+}
+
+.feature-card p {
+  position: relative;
+  z-index: 1;
+  margin-top: 7px;
+  color: #91b9df;
+  font-size: 12px;
+}
+
+.dashboard-footer {
+  margin-top: 40px;
+  text-align: center;
+  color: #7898ba;
+  font-size: 11px;
+}
+
+/* SMALL ANDROID SCREENS */
+
+@media (max-width: 360px) {
+  .dashboard {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .hero-card h2 {
+    font-size: 27px;
+  }
+
+  .feature-grid {
+    gap: 10px;
+  }
+}
