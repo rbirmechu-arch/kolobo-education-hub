@@ -58,41 +58,19 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // =====================================
-  // 4. DASHBOARD NAVIGATION
-  // =====================================
+// DASHBOARD NAVIGATION - FIXED
+document.addEventListener("click", function (event) {
+  const card = event.target.closest(".feature-card[data-page]");
 
-  const featureCards = document.querySelectorAll(
-    ".feature-card[data-page]"
-  );
+  if (!card) return;
 
-  featureCards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      const pageId = card.getAttribute("data-page");
-      showPage(pageId);
-    });
-  });
+  const pageId = card.getAttribute("data-page");
 
-  // =====================================
-  // 5. GRADE 9 SUBJECT NAVIGATION
-  // =====================================
-
-  const subjectCards = document.querySelectorAll(
-    "#booksPage .feature-card"
-  );
-
-  subjectCards.forEach(function (card) {
-    card.addEventListener("click", function () {
-      const subjectTitle = card.querySelector("h3");
-      const titleElement = document.getElementById("subjectTitle");
-
-      if (subjectTitle && titleElement) {
-        titleElement.textContent = subjectTitle.textContent;
-        showPage("subjectPage");
-      }
-    });
-  });
-
+  if (pageId) {
+    showPage(pageId);
+  }
+});
+  
   // =====================================
   // 6. BACK TO BOOKS
   // =====================================
