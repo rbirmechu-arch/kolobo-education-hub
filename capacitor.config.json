@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.kolobo.educationhub",
+  "appName": "Kolobo Education Hub",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
