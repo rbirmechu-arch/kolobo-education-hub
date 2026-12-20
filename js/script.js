@@ -1,82 +1,58 @@
  
 document.addEventListener("DOMContentLoaded", function () {
-
   "use strict";
 
-  const startBtn = document.getElementById("startBtn");
-
-  const welcomePage = document.getElementById("welcomePage");
-  const dashboardPage = document.getElementById("dashboardPage");
-
-  const featureCards = document.querySelectorAll(".feature-card[data-page]");
-  const backButtons = document.querySelectorAll("[data-back]");
-
-  // All application pages
   const pageIds = [
     "welcomePage",
     "dashboardPage",
     "booksPage",
     "examsPage",
     "resultsPage",
-    "profilePage"
+    "profilePage",
+    "authPage"
   ];
 
   function showPage(pageId) {
-
     const selectedPage = document.getElementById(pageId);
 
     if (!selectedPage) {
-      console.error("Kolobo: Page not found:", pageId);
+      console.error("Page not found:", pageId);
       return;
     }
 
     pageIds.forEach(function (id) {
       const page = document.getElementById(id);
-
-      if (page) {
-        page.hidden = true;
-      }
+      if (page) page.hidden = true;
     });
 
     selectedPage.hidden = false;
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // Start application
-  if (startBtn && welcomePage && dashboardPage) {
+  const startBtn = document.getElementById("startBtn");
+
+  if (startBtn) {
     startBtn.addEventListener("click", function () {
-      showPage("dashboardPage");
+      const authPage = document.getElementById("authPage");
+
+      showPage(authPage ? "authPage" : "dashboardPage");
     });
   }
 
-  // Open feature pages
-  featureCards.forEach(function (card) {
-
+  // Dashboard navigation
+  document.querySelectorAll(".feature-card[data-page]").forEach(function (card) {
     card.addEventListener("click", function () {
-
-      const pageId = card.getAttribute("data-page");
-
-      if (pageId) {
-        showPage(pageId);
-      }
-
+      showPage(card.dataset.page);
     });
-
   });
 
-  // Back buttons
-  backButtons.forEach(function (button) {
-
+  // Back navigation
+  document.querySelectorAll("[data-back]").forEach(function (button) {
     button.addEventListener("click", function () {
       showPage("dashboardPage");
     });
-
   });
 
-  console.log("Kolobo Education Hub is ready!");
-
+  console.log("Kolobo Education Hub navigation ready!");
 });
