@@ -1,40 +1,130 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#030817">
+  <meta name="theme-color" content="#020817">
+  <meta name="description" content="Kolobo Education Hub - Learn, grow and succeed.">
   <title>Kolobo Education Hub</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
   <!-- WELCOME PAGE -->
-  <main class="welcome-card" id="welcomePage">
+  <main class="welcome-card page" id="welcomePage">
     <div class="logo">🎓</div>
+    <p class="eyebrow">YOUR DIGITAL LEARNING SPACE</p>
     <h1>KOLOBO</h1>
     <h2>EDUCATION HUB</h2>
-    <p>Your Learning Journey Starts Here.</p>
-    <button id="startBtn">Get Started →</button>
-
+    <p data-i18n="welcomeText">Your learning journey starts here.</p>
+    <button class="primary-btn" id="startBtn" data-i18n="getStarted">
+      Get Started →
+    </button>
     <footer>
-      © 2026 Kolobo Education Hub
-      <br>
+      © 2026 Kolobo Education Hub<br>
       Learn • Grow • Succeed
     </footer>
   </main>
 
-  <!-- DASHBOARD PAGE -->
-  <main class="dashboard" id="dashboardPage" hidden>
+  <!-- LOGIN AND SIGN UP -->
+  <main class="auth-container page" id="authPage" hidden>
+    <div class="auth-logo">🎓</div>
+    <h1>KOLOBO <span>HUB</span></h1>
+    <p class="auth-subtitle" data-i18n="authSubtitle">
+      Sign in or create your student account
+    </p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" type="button">Login</button>
+      <button class="auth-tab" id="signupTab" type="button">Sign Up</button>
+    </div>
+
+    <form class="auth-form" id="loginForm">
+      <h2 data-i18n="welcomeBack">Welcome back</h2>
+      <p data-i18n="loginHint">Enter your account details to continue.</p>
+
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email"
+        autocomplete="email"
+        placeholder="student@example.com" required>
+
+      <label for="loginPassword" data-i18n="password">Password</label>
+      <input id="loginPassword" type="password"
+        autocomplete="current-password"
+        placeholder="Enter password" minlength="6" required>
+
+      <button class="primary-btn" type="submit" data-i18n="login">
+        Login
+      </button>
+
+      <p class="switch-text">
+        New to Kolobo?
+        <button type="button" data-auth-switch="signup">Create account</button>
+      </p>
+    </form>
+
+    <form class="auth-form" id="signupForm" hidden>
+      <h2 data-i18n="createAccount">Create account</h2>
+      <p data-i18n="signupHint">Set up your student profile on this device.</p>
+
+      <label for="signupName" data-i18n="fullName">Full name</label>
+      <input id="signupName" type="text"
+        autocomplete="name"
+        placeholder="Your full name"
+        required maxlength="60">
+
+      <label for="signupEmail">Email</label>
+      <input id="signupEmail" type="email"
+        autocomplete="email"
+        placeholder="student@example.com" required>
+
+      <label for="signupGrade" data-i18n="grade">Grade</label>
+      <select id="signupGrade" required>
+        <option value="">Choose grade</option>
+        <option>9</option>
+        <option>10</option>
+        <option>11</option>
+        <option>12</option>
+      </select>
+
+      <label for="signupPassword" data-i18n="password">Password</label>
+      <input id="signupPassword" type="password"
+        autocomplete="new-password"
+        placeholder="At least 6 characters"
+        minlength="6" required>
+
+      <button class="primary-btn" type="submit" data-i18n="createAccount">
+        Create account
+      </button>
+
+      <p class="switch-text">
+        Already registered?
+        <button type="button" data-auth-switch="login">Login</button>
+      </p>
+    </form>
+
+    <p id="authMessage" role="status" aria-live="polite"></p>
+    <p class="auth-footer">
+      Demo accounts are stored on this device only.
+      Do not use a password you use elsewhere.
+    </p>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main class="dashboard page" id="dashboardPage" hidden>
 
     <header class="dashboard-header">
       <div>
         <p class="welcome-text">WELCOME TO</p>
         <h1>KOLOBO <span>HUB</span></h1>
+        <p id="studentGreeting">Your learning space</p>
       </div>
-      <div class="profile-icon">👤</div>
+      <button class="profile-icon" data-page="profilePage"
+        aria-label="Open profile">👤</button>
     </header>
 
     <section class="hero-card">
@@ -44,34 +134,61 @@
       <div class="hero-icon">🎓</div>
     </section>
 
-    <h2 class="section-title">Learning Center</h2>
+    <div class="toolbar">
+      <label class="sr-only" for="languageSelect">Language</label>
+      <select id="languageSelect" aria-label="Choose language">
+        <option value="en">🌐 English</option>
+        <option value="om">🌐 Afaan Oromo</option>
+        <option value="am">🌐 አማርኛ</option>
+      </select>
+    </div>
+
+    <h2 class="section-title" data-i18n="learningCenter">
+      Learning Center
+    </h2>
 
     <section class="feature-grid">
+      <button class="feature-card" data-page="booksPage">
+        <span class="feature-icon">📚</span>
+        <h3 data-i18n="books">Books Library</h3>
+        <p>Grade 9–12 study materials</p>
+      </button>
 
-      <div class="feature-card" data-page="booksPage">
-        <div class="feature-icon">📚</div>
-        <h3>Books</h3>
-        <p>Study materials</p>
-      </div>
+      <button class="feature-card" data-page="videosPage">
+        <span class="feature-icon">🎥</span>
+        <h3>Video Lessons</h3>
+        <p>Learn with lesson videos</p>
+      </button>
 
-      <div class="feature-card" data-page="examsPage">
-        <div class="feature-icon">📝</div>
-        <h3>Exams</h3>
-        <p>Practice tests</p>
-      </div>
+      <button class="feature-card" data-page="examsPage">
+        <span class="feature-icon">📝</span>
+        <h3 data-i18n="exams">Quiz & Exams</h3>
+        <p>Practice and test yourself</p>
+      </button>
 
-      <div class="feature-card" data-page="resultsPage">
-        <div class="feature-icon">🏆</div>
-        <h3>Results</h3>
-        <p>Your progress</p>
-      </div>
+      <button class="feature-card" data-page="aiPage">
+        <span class="feature-icon">🤖</span>
+        <h3>Kolobo AI</h3>
+        <p>Learning helper demo</p>
+      </button>
 
-      <div class="feature-card" data-page="profilePage">
-        <div class="feature-icon">👤</div>
-        <h3>Profile</h3>
-        <p>Your account</p>
-      </div>
+      <button class="feature-card" data-page="resultsPage">
+        <span class="feature-icon">🏆</span>
+        <h3 data-i18n="results">Results & Progress</h3>
+        <p>Review your quiz scores</p>
+      </button>
 
+      <button class="feature-card" data-page="plannerPage">
+        <span class="feature-icon">📅</span>
+        <h3>Study Planner</h3>
+        <p>Organize your study tasks</p>
+      </button>
+
+      <button class="feature-card" data-page="profilePage">
+        <span class="feature-icon">👤</span>
+        <h3 data-i18n="profile">Profile</h3>
+        <p>Your student account</p>
+      </button>
     </section>
 
     <footer class="dashboard-footer">
@@ -79,135 +196,252 @@
     </footer>
   </main>
 
-  
-<!-- GRADE 9 BOOKS PAGE -->
-<main class="dashboard sub-page" id="booksPage" hidden>
+  <!-- BOOKS LIBRARY -->
+  <main class="dashboard sub-page page" id="booksPage" hidden>
+    <button class="back-btn" data-back>← <span data-i18n="back">Back</span></button>
 
-  <button class="back-btn" data-back>← Back</button>
+    <h1>📚 Books Library</h1>
+    <p>Choose a grade to explore its subjects.</p>
 
-  <h1>📚 Grade 9 Library</h1>
-  <p>Choose your subject to explore learning materials.</p>
-
-  <section class="feature-grid">
-
-    <div class="feature-card">
-      <div class="feature-icon">➗</div>
-      <h3>Mathematics</h3>
-      <p>Grade 9 textbook</p>
+    <div class="grade-grid" id="gradeGrid">
+      <button class="grade-card active" data-grade="9">Grade 9</button>
+      <button class="grade-card" data-grade="10">Grade 10</button>
+      <button class="grade-card" data-grade="11">Grade 11</button>
+      <button class="grade-card" data-grade="12">Grade 12</button>
     </div>
 
-    <div class="feature-card">
-      <div class="feature-icon">⚛️</div>
-      <h3>Physics</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+    <h2 class="section-title" id="bookGradeTitle">Grade 9 Subjects</h2>
 
-    <div class="feature-card">
-      <div class="feature-icon">🧪</div>
-      <h3>Chemistry</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+    <section class="feature-grid" id="subjectGrid">
+      <button class="feature-card subject-card" data-subject="Mathematics">
+        <span class="feature-icon">➗</span>
+        <h3>Mathematics</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">🌱</div>
-      <h3>Biology</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="Physics">
+        <span class="feature-icon">⚛️</span>
+        <h3>Physics</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">📖</div>
-      <h3>English</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="Chemistry">
+        <span class="feature-icon">🧪</span>
+        <h3>Chemistry</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">🌍</div>
-      <h3>Geography</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="Biology">
+        <span class="feature-icon">🌱</span>
+        <h3>Biology</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">🏛️</div>
-      <h3>History</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="English">
+        <span class="feature-icon">📖</span>
+        <h3>English</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">📊</div>
-      <h3>Economics</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="Geography">
+        <span class="feature-icon">🌍</span>
+        <h3>Geography</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-    <div class="feature-card">
-      <div class="feature-icon">💻</div>
-      <h3>Information Technology</h3>
-      <p>Grade 9 textbook</p>
-    </div>
+      <button class="feature-card subject-card" data-subject="History">
+        <span class="feature-icon">🏛️</span>
+        <h3>History</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-  </section>
-</main>
- 
-<!-- SUBJECT DETAILS PAGE -->
-<main class="dashboard sub-page" id="subjectPage" hidden>
-  <button class="back-btn" id="backToBooks">← Back to Books</button>
+      <button class="feature-card subject-card" data-subject="Economics">
+        <span class="feature-icon">📊</span>
+        <h3>Economics</h3>
+        <p>Textbooks and practice</p>
+      </button>
 
-  <div class="hero-card">
-    <div class="hero-icon">📘</div>
-    <h2 id="subjectTitle">Subject</h2>
-    <p>Grade 9 Learning Materials</p>
-  </div>
+      <button class="feature-card subject-card"
+        data-subject="Information Technology">
+        <span class="feature-icon">💻</span>
+        <h3>Information Technology</h3>
+        <p>Textbooks and practice</p>
+      </button>
+    </section>
+  </main>
 
-  <section class="feature-grid">
-    <div class="feature-card">
-      <div class="feature-icon">📖</div>
-      <h3>Textbook</h3>
-      <p>Read the textbook</p>
-    </div>
+  <!-- SUBJECT DETAILS -->
+  <main class="dashboard sub-page page" id="subjectPage" hidden>
+    <button class="back-btn" id="backToBooks">← Back to Books</button>
 
-    <div class="feature-card">
-      <div class="feature-icon">📝</div>
-      <h3>Short Notes</h3>
-      <p>Important study notes</p>
-    </div>
+    <section class="hero-card">
+      <div class="hero-icon">📘</div>
+      <p class="hero-small" id="subjectGrade">GRADE 9</p>
+      <h2 id="subjectTitle">Subject</h2>
+      <p>Choose a learning resource.</p>
+    </section>
 
-    <div class="feature-card">
-      <div class="feature-icon">📄</div>
-      <h3>Exercises</h3>
-      <p>Practice questions</p>
-    </div>
-  </section>
-</main>
- 
-  <!-- EXAMS PAGE -->
-  <main class="dashboard sub-page" id="examsPage" hidden>
+    <section class="feature-grid resource-grid">
+      <button class="feature-card" data-resource="Textbook">
+        <span class="feature-icon">📖</span>
+        <h3>Textbook</h3>
+        <p>Open available textbook files</p>
+      </button>
+
+      <button class="feature-card" data-resource="Short Notes">
+        <span class="feature-icon">📝</span>
+        <h3>Short Notes</h3>
+        <p>Review key concepts</p>
+      </button>
+
+      <button class="feature-card" data-resource="Exercises">
+        <span class="feature-icon">📄</span>
+        <h3>Exercises</h3>
+        <p>Practice questions</p>
+      </button>
+    </section>
+
+    <p class="notice" id="resourceMessage">
+      Learning files will appear here when they are added to the app.
+    </p>
+  </main>
+
+  <!-- VIDEO LESSONS -->
+  <main class="dashboard sub-page page" id="videosPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>🎥 Video Lessons</h1>
+
+    <section class="hero-card">
+      <h2>Learn visually</h2>
+      <p>Video lesson library is ready for lesson links to be added.</p>
+    </section>
+
+    <p class="notice">
+      No video files have been added yet. Add trusted lesson URLs
+      or local video files to publish lessons.
+    </p>
+  </main>
+
+  <!-- QUIZ AND EXAMS -->
+  <main class="dashboard sub-page page" id="examsPage" hidden>
     <button class="back-btn" data-back>← Back</button>
     <h1>📝 Examination Center</h1>
-    <p>Practice and prepare for your examinations.</p>
-    <section class="hero-card">
-      <h2>Coming Soon</h2>
-      <p>Practice questions and mock examinations will be available here.</p>
+    <p>Try this sample practice quiz.</p>
+
+    <section class="quiz-card">
+      <div class="quiz-meta">
+        <span id="quizProgress">Question 1 of 5</span>
+        <span id="quizScore">Score: 0</span>
+      </div>
+
+      <h2 id="questionText">Loading question…</h2>
+      <div id="answerOptions" class="answer-options"></div>
+
+      <p id="quizFeedback" role="status"></p>
+
+      <button class="primary-btn" id="nextQuestionBtn" disabled>
+        Next Question →
+      </button>
+
+      <button class="secondary-btn" id="restartQuizBtn" hidden>
+        Try Again
+      </button>
     </section>
   </main>
 
-  <!-- RESULTS PAGE -->
-  <main class="dashboard sub-page" id="resultsPage" hidden>
+  <!-- KOLOBO AI -->
+  <main class="dashboard sub-page page" id="aiPage" hidden>
     <button class="back-btn" data-back>← Back</button>
-    <h1>🏆 My Results</h1>
-    <p>Your examination results and learning progress.</p>
+    <h1>🤖 Kolobo AI</h1>
+
     <section class="hero-card">
-      <h2>Track Your Progress</h2>
-      <p>Your results will appear here after completing examinations.</p>
+      <h2>Your study helper</h2>
+      <p>Ask a general study question and get a sample learning tip.</p>
     </section>
+
+    <div class="chat-panel">
+      <div id="chatMessages" class="chat-messages">
+        <p class="chat-bubble bot">
+          Hello! I am the Kolobo study helper demo.
+          Ask me about study planning, revision or exam preparation.
+        </p>
+      </div>
+
+      <form id="aiForm" class="chat-form">
+        <input id="aiInput" type="text" maxlength="400"
+          placeholder="Type a study question…" required>
+        <button class="primary-btn" type="submit">Send</button>
+      </form>
+    </div>
+
+    <p class="notice">
+      This is an offline demo assistant, not a connected AI service.
+      A real AI requires a secure backend and API integration.
+    </p>
   </main>
 
-  <!-- PROFILE PAGE -->
-  <main class="dashboard sub-page" id="profilePage" hidden>
+  <!-- RESULTS -->
+  <main class="dashboard sub-page page" id="resultsPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>🏆 Results & Progress</h1>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <strong id="totalQuizzes">0</strong>
+        <span>Quizzes completed</span>
+      </div>
+
+      <div class="stat-card">
+        <strong id="bestScore">0%</strong>
+        <span>Best score</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">Recent attempts</h2>
+
+    <div id="resultsList" class="results-list">
+      <p class="notice">
+        Complete a practice quiz to see your results here.
+      </p>
+    </div>
+  </main>
+
+  <!-- STUDY PLANNER -->
+  <main class="dashboard sub-page page" id="plannerPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>📅 Study Planner</h1>
+
+    <form id="plannerForm" class="planner-form">
+      <label for="taskInput">Study task</label>
+      <input id="taskInput" type="text" maxlength="100"
+        placeholder="e.g. Revise Mathematics" required>
+
+      <label for="taskDate">Date</label>
+      <input id="taskDate" type="date" required>
+
+      <button class="primary-btn" type="submit">Add task</button>
+    </form>
+
+    <h2 class="section-title">My study tasks</h2>
+
+    <ul id="taskList" class="task-list">
+      <li class="notice">No tasks yet. Add your first study task.</li>
+    </ul>
+  </main>
+
+  <!-- STUDENT PROFILE -->
+  <main class="dashboard sub-page page" id="profilePage" hidden>
     <button class="back-btn" data-back>← Back</button>
     <h1>👤 Student Profile</h1>
-    <section class="hero-card">
-      <h2>Welcome, Student!</h2>
-      <p>Your personal learning profile.</p>
+
+    <section class="profile-panel">
+      <div class="profile-avatar">👤</div>
+      <h2 id="profileName">Student</h2>
+      <p id="profileEmail">student@example.com</p>
+      <p id="profileGrade">Grade —</p>
     </section>
+
+    <button class="logout-btn" id="logoutBtn">Log Out</button>
   </main>
 
   <script src="js/script.js"></script>
