@@ -2,7 +2,7 @@
 /* =========================================
    KOLOBO EDUCATION HUB
    PREMIUM 3D NEON BLUE DESIGN
-   ANDROID APP INTERFACE
+   AUTHENTICATION + DASHBOARD
 ========================================= */
 
 :root {
@@ -36,6 +36,10 @@ body {
 
 [hidden] {
   display: none !important;
+}
+
+button, input, select {
+  font: inherit;
 }
 
 /* WELCOME SCREEN */
@@ -94,7 +98,8 @@ body {
   line-height: 1.6;
 }
 
-#startBtn {
+#startBtn,
+.primary-btn {
   width: 100%;
   padding: 17px;
   border: 1px solid #8ceaff;
@@ -110,7 +115,8 @@ body {
   transition: .3s ease;
 }
 
-#startBtn:active {
+#startBtn:active,
+.primary-btn:active {
   transform: scale(.96);
 }
 
@@ -119,6 +125,187 @@ body {
   color: #829fbe;
   font-size: 11px;
   line-height: 2;
+}
+
+/* ANIMATIONS */
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* AUTHENTICATION PAGE */
+
+.auth-container {
+  width: min(92%, 460px);
+  margin: 5vh auto;
+  padding: 30px 23px;
+  text-align: center;
+  border: 1px solid #00baff88;
+  border-radius: 30px;
+  background: linear-gradient(
+    145deg,
+    rgba(14, 54, 105, .91),
+    rgba(3, 12, 30, .98)
+  );
+  box-shadow:
+    0 25px 60px #000b,
+    0 0 35px #008cff55,
+    inset 0 1px 2px #ffffff44;
+  backdrop-filter: blur(20px);
+  animation: appear .7s ease;
+}
+
+.auth-logo {
+  width: 75px;
+  height: 75px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  font-size: 38px;
+  border-radius: 23px;
+  background: linear-gradient(145deg, #087cff, #03183b);
+  box-shadow: 0 0 30px #008cff99;
+}
+
+.auth-container > h1 {
+  font-size: 25px;
+  letter-spacing: 1px;
+}
+
+.auth-container > h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 15px #00baff;
+}
+
+.auth-subtitle {
+  margin: 12px 0 25px;
+  color: #a9c9eb;
+  font-size: 13px;
+}
+
+/* LOGIN AND SIGNUP TABS */
+
+.auth-tabs {
+  display: flex;
+  gap: 10px;
+  padding: 6px;
+  margin-bottom: 25px;
+  border: 1px solid #1769a5;
+  border-radius: 15px;
+  background: #020d20;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 11px;
+  color: #9bb9d9;
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.auth-tab.active {
+  color: white;
+  background: linear-gradient(110deg, #075bdf, #00bce9);
+  box-shadow: 0 0 20px #008cff66;
+}
+
+/* AUTH FORMS */
+
+.auth-form {
+  text-align: left;
+  animation: appear .4s ease;
+}
+
+.auth-form h2 {
+  margin-bottom: 7px;
+  font-size: 23px;
+}
+
+.auth-form > p:first-of-type {
+  margin-bottom: 22px;
+  color: #a9c9eb;
+  font-size: 13px;
+}
+
+.auth-form label {
+  display: block;
+  margin: 16px 0 8px;
+  color: #bde5ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+  min-height: 51px;
+  padding: 13px 15px;
+  outline: none;
+  border: 1px solid #1769a5;
+  border-radius: 13px;
+  color: white;
+  background: rgba(1, 12, 31, .85);
+  transition: .3s ease;
+}
+
+.auth-form input::placeholder {
+  color: #7292b3;
+}
+
+.auth-form select option {
+  color: white;
+  background: #06152e;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 17px #00aaff55;
+}
+
+.auth-form .primary-btn {
+  margin-top: 25px;
+}
+
+.switch-text {
+  margin-top: 20px;
+  color: #a9c9eb;
+  text-align: center;
+  font-size: 13px;
+}
+
+.switch-text button {
+  padding: 4px;
+  border: none;
+  color: var(--cyan);
+  background: transparent;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#authMessage {
+  min-height: 22px;
+  margin-top: 16px;
+  color: var(--cyan);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-footer {
+  margin-top: 25px;
+  color: #7898ba;
+  font-size: 11px;
 }
 
 /* DASHBOARD */
@@ -130,17 +317,6 @@ body {
   margin: auto;
   padding: 25px 17px 45px;
   animation: appear .7s ease;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* HEADER */
@@ -167,6 +343,12 @@ body {
 .dashboard-header h1 span {
   color: var(--cyan);
   text-shadow: 0 0 18px #00baff;
+}
+
+#studentGreeting {
+  margin-top: 8px;
+  color: #a9c9eb;
+  font-size: 13px;
 }
 
 .profile-icon {
@@ -302,6 +484,26 @@ body {
   font-size: 12px;
 }
 
+/* LOGOUT BUTTON */
+
+.logout-btn {
+  width: 100%;
+  margin-top: 30px;
+  padding: 15px;
+  border: 1px solid #ff6480;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(110deg, #8e183d, #d83259);
+  box-shadow: 0 8px 22px #c51e4944;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .3s ease;
+}
+
+.logout-btn:active {
+  transform: scale(.97);
+}
+
 .dashboard-footer {
   margin-top: 40px;
   text-align: center;
@@ -323,5 +525,13 @@ body {
 
   .feature-grid {
     gap: 10px;
+  }
+
+  .auth-container {
+    padding: 25px 17px;
+  }
+
+  .auth-container > h1 {
+    font-size: 22px;
   }
 }
