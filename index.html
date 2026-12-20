@@ -1,11 +1,10 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#030817">
-
   <title>Kolobo Education Hub</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -27,119 +26,6 @@
     </footer>
   </main>
 
-  <!-- AUTHENTICATION PAGE -->
-  <main class="auth-container" id="authPage" hidden>
-
-    <div class="auth-logo">🎓</div>
-    <h1>Welcome to <span>KOLOBO</span></h1>
-    <p class="auth-subtitle">Your future starts with learning.</p>
-
-    <div class="auth-tabs">
-      <button id="loginTab" class="auth-tab active">Login</button>
-      <button id="signupTab" class="auth-tab">Sign Up</button>
-    </div>
-
-    <!-- LOGIN FORM -->
-    <form id="loginForm" class="auth-form">
-
-      <h2>Welcome Back!</h2>
-      <p>Login to continue learning.</p>
-
-      <label for="loginEmail">Email Address</label>
-      <input
-        type="email"
-        id="loginEmail"
-        placeholder="Enter your email"
-        required
-      >
-
-      <label for="loginPassword">Password</label>
-      <input
-        type="password"
-        id="loginPassword"
-        placeholder="Enter your password"
-        required
-      >
-
-      <button type="submit" class="primary-btn">
-        Login →
-      </button>
-
-      <p class="switch-text">
-        Don't have an account?
-        <button type="button" id="goSignup">Sign Up</button>
-      </p>
-
-    </form>
-
-    <!-- SIGN UP FORM -->
-    <form id="signupForm" class="auth-form" hidden>
-
-      <h2>Create Account</h2>
-      <p>Join the Kolobo learning community.</p>
-
-      <label for="fullName">Full Name</label>
-      <input
-        type="text"
-        id="fullName"
-        placeholder="Enter your full name"
-        required
-      >
-
-      <label for="signupEmail">Email Address</label>
-      <input
-        type="email"
-        id="signupEmail"
-        placeholder="Enter your email"
-        required
-      >
-
-      <label for="grade">Grade</label>
-      <select id="grade" required>
-        <option value="">Select your grade</option>
-        <option value="Grade 9">Grade 9</option>
-        <option value="Grade 10">Grade 10</option>
-        <option value="Grade 11">Grade 11</option>
-        <option value="Grade 12">Grade 12</option>
-      </select>
-
-      <label for="signupPassword">Create Password</label>
-      <input
-        type="password"
-        id="signupPassword"
-        placeholder="Create a password"
-        minlength="8"
-        required
-      >
-
-      <label for="confirmPassword">Confirm Password</label>
-      <input
-        type="password"
-        id="confirmPassword"
-        placeholder="Confirm your password"
-        minlength="8"
-        required
-      >
-
-      <button type="submit" class="primary-btn">
-        Create Account →
-      </button>
-
-      <p class="switch-text">
-        Already have an account?
-        <button type="button" id="goLogin">Login</button>
-      </p>
-
-    </form>
-
-    <p id="authMessage" role="status"></p>
-
-    <footer class="auth-footer">
-      © 2026 Kolobo Education Hub
-    </footer>
-
-  </main>
-
   <!-- DASHBOARD PAGE -->
   <main class="dashboard" id="dashboardPage" hidden>
 
@@ -147,7 +33,6 @@
       <div>
         <p class="welcome-text">WELCOME TO</p>
         <h1>KOLOBO <span>HUB</span></h1>
-        <p id="studentGreeting">Hello, Student!</p>
       </div>
       <div class="profile-icon">👤</div>
     </header>
@@ -163,53 +48,88 @@
 
     <section class="feature-grid">
 
-      <div class="feature-card">
+      <div class="feature-card" data-page="booksPage">
         <div class="feature-icon">📚</div>
         <h3>Books</h3>
         <p>Study materials</p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-icon">🎥</div>
-        <h3>Video Lessons</h3>
-        <p>Learn from teachers</p>
-      </div>
-
-      <div class="feature-card">
+      <div class="feature-card" data-page="examsPage">
         <div class="feature-icon">📝</div>
-        <h3>Quiz & Exams</h3>
+        <h3>Exams</h3>
         <p>Practice tests</p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-icon">🤖</div>
-        <h3>Kolobo AI</h3>
-        <p>Your study assistant</p>
-      </div>
-
-      <div class="feature-card">
+      <div class="feature-card" data-page="resultsPage">
         <div class="feature-icon">🏆</div>
         <h3>Results</h3>
         <p>Your progress</p>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-icon">📅</div>
-        <h3>Study Planner</h3>
-        <p>Organize your studies</p>
+      <div class="feature-card" data-page="profilePage">
+        <div class="feature-icon">👤</div>
+        <h3>Profile</h3>
+        <p>Your account</p>
       </div>
 
     </section>
 
-    <button id="logoutBtn" class="logout-btn">Log Out</button>
-
     <footer class="dashboard-footer">
       © 2026 Kolobo Education Hub
     </footer>
+  </main>
 
+  <!-- BOOKS PAGE -->
+  <main class="dashboard sub-page" id="booksPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>📚 Books Library</h1>
+    <p>Choose your subject and start learning.</p>
+
+    <section class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">➗</div><h3>Mathematics</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">⚛️</div><h3>Physics</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">🧪</div><h3>Chemistry</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">🌱</div><h3>Biology</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">📖</div><h3>English</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">🌍</div><h3>Geography</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">🏛️</div><h3>History</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">📊</div><h3>Economics</h3><p>Books and notes</p></div>
+      <div class="feature-card"><div class="feature-icon">💻</div><h3>Information Technology</h3><p>Books and notes</p></div>
+    </section>
+  </main>
+
+  <!-- EXAMS PAGE -->
+  <main class="dashboard sub-page" id="examsPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>📝 Examination Center</h1>
+    <p>Practice and prepare for your examinations.</p>
+    <section class="hero-card">
+      <h2>Coming Soon</h2>
+      <p>Practice questions and mock examinations will be available here.</p>
+    </section>
+  </main>
+
+  <!-- RESULTS PAGE -->
+  <main class="dashboard sub-page" id="resultsPage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>🏆 My Results</h1>
+    <p>Your examination results and learning progress.</p>
+    <section class="hero-card">
+      <h2>Track Your Progress</h2>
+      <p>Your results will appear here after completing examinations.</p>
+    </section>
+  </main>
+
+  <!-- PROFILE PAGE -->
+  <main class="dashboard sub-page" id="profilePage" hidden>
+    <button class="back-btn" data-back>← Back</button>
+    <h1>👤 Student Profile</h1>
+    <section class="hero-card">
+      <h2>Welcome, Student!</h2>
+      <p>Your personal learning profile.</p>
+    </section>
   </main>
 
   <script src="js/script.js"></script>
-
 </body>
 </html>
