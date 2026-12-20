@@ -535,3 +535,12 @@ button, input, select {
     font-size: 22px;
   }
 }
+/* Fix page navigation */
+[hidden] {
+  display: none !important;
+}
+
+.feature-card[data-page] {
+  cursor: pointer;
+  pointer-events: auto;
+}
