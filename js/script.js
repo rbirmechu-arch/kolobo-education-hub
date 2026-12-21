@@ -249,16 +249,18 @@ document.addEventListener("DOMContentLoaded", function () {
   // GRADE 9 BOOKS LIBRARY
   // =====================================================
 
-  const textbookFiles = {
-    "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
-    "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
-    "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
-    "Biology": "Biology Grade 9 Students TextBook Final Revised.pdf",
-    "English": "English Grade 9 TextbookFinal_June 30.pdf",
-    "Geography": "G9-Geography-STB-2023-web.pdf",
-    "History": "History Grade 9 Student TextBook Final Submission (1).pdf",
-    "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
-  };
+   
+const textbookFiles = {
+  "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
+  "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
+  "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
+  "Biology": "Biology Grade 9 Students TextBook  Final Revised.pdf",
+  "English": "English Grade 9 TextbookFinal_June 30.pdf",
+  "Geography": "G9-Geography-STB-2023-web.pdf",
+  "History": "History Grade 9 Student TextBook Final Submission (1).pdf",
+  "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
+};
+
 
   const availableSubjects = [
     "Mathematics",
