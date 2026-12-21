@@ -349,36 +349,74 @@
     </section>
   </main>
 
-  <!-- KOLOBO AI -->
-  <main class="dashboard sub-page page" id="aiPage" hidden>
-    <button class="back-btn" data-back>← Back</button>
-    <h1>🤖 Kolobo AI</h1>
+<!-- KOLOBO AI - REAL AI TUTOR INTERFACE -->
+<main class="dashboard sub-page page" id="aiPage" hidden>
 
-    <section class="hero-card">
-      <h2>Your study helper</h2>
-      <p>Ask a general study question and get a sample learning tip.</p>
-    </section>
+  <button class="back-btn" data-back>← Back</button>
 
-    <div class="chat-panel">
-      <div id="chatMessages" class="chat-messages">
-        <p class="chat-bubble bot">
-          Hello! I am the Kolobo study helper demo.
-          Ask me about study planning, revision or exam preparation.
-        </p>
-      </div>
+  <h1>🤖 Kolobo AI</h1>
 
-      <form id="aiForm" class="chat-form">
-        <input id="aiInput" type="text" maxlength="400"
-          placeholder="Type a study question…" required>
-        <button class="primary-btn" type="submit">Send</button>
-      </form>
+  <section class="hero-card">
+    <h2>Your Intelligent Study Partner</h2>
+    <p>Learn smarter. Ask anything. Understand everything.</p>
+  </section>
+
+  <section class="chat-panel">
+
+    <div class="ai-toolbar">
+      <button type="button" id="newChatBtn">＋ New Chat</button>
+      <button type="button" id="clearChatBtn">🗑 Clear Chat</button>
     </div>
 
-    <p class="notice">
-      This is an offline demo assistant, not a connected AI service.
-      A real AI requires a secure backend and API integration.
-    </p>
-  </main>
+    <div class="ai-settings">
+      <label for="aiSubject">Choose Subject</label>
+      <select id="aiSubject">
+        <option value="General">General Questions</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Physics">Physics</option>
+        <option value="Chemistry">Chemistry</option>
+        <option value="Biology">Biology</option>
+        <option value="English">English</option>
+        <option value="Geography">Geography</option>
+        <option value="History">History</option>
+        <option value="Economics">Economics</option>
+        <option value="Information Technology">Information Technology</option>
+      </select>
+
+      <label for="aiLanguage">Language</label>
+      <select id="aiLanguage">
+        <option value="Afaan Oromo">Afaan Oromo</option>
+        <option value="English">English</option>
+        <option value="Amharic">Amharic</option>
+      </select>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      <p class="chat-bubble bot">
+        👋 Welcome to Kolobo AI!
+        I am your Grade 9 study assistant.
+        Ask me any question to begin learning.
+      </p>
+    </div>
+
+    <form id="aiForm" class="chat-form">
+      <input
+        id="aiInput"
+        type="text"
+        maxlength="2000"
+        placeholder="Ask Kolobo AI anything..."
+        required
+      >
+      <button class="primary-btn" type="submit">Send ➤</button>
+    </form>
+
+  </section>
+
+  <p class="notice">
+    Kolobo AI is being prepared for secure AI connection.
+  </p>
+
+</main>
 
   <!-- RESULTS -->
   <main class="dashboard sub-page page" id="resultsPage" hidden>
