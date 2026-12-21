@@ -610,54 +610,82 @@ document.addEventListener("DOMContentLoaded", function () {
     renderTasks();
   });
 
-  /* OFFLINE STUDY HELPER DEMO */
+  
+// =====================================
+// KOLOBO AI - CHAT CONTROLLER
+// =====================================
 
-  function addChatMessage(message, type) {
-    const container = $("#chatMessages");
-    const bubble = document.createElement("p");
+const chatMessages = document.getElementById("chatMessages");
+const aiForm = document.getElementById("aiForm");
+const aiInput = document.getElementById("aiInput");
+const aiSubject = document.getElementById("aiSubject");
+const aiLanguage = document.getElementById("aiLanguage");
 
-    bubble.className = "chat-bubble " + type;
-    bubble.textContent = message;
+function addChatMessage(message, type) {
+  if (!chatMessages) return;
 
-    container.appendChild(bubble);
-    container.scrollTop = container.scrollHeight;
+  const bubble = document.createElement("p");
+  bubble.className = "chat-bubble " + type;
+  bubble.textContent = message;
+
+  chatMessages.appendChild(bubble);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showWelcomeMessage() {
+  if (!chatMessages) return;
+
+  chatMessages.innerHTML = "";
+
+  addChatMessage(
+    "👋 Welcome to Kolobo AI! Ask me a Grade 9 study question.",
+    "bot"
+  );
+}
+
+function getStudyReply(message) {
+  const subject = aiSubject?.value || "General";
+  const language = aiLanguage?.value || "English";
+
+  if (language === "Afaan Oromo") {
+    return "Gaaffii kee galatoomi! Mata duree " + subject +
+      " irratti gaafatteetta. AI dhugaa walqabsiisuun deebii bal'aa fi tartiibaan siif kennina.";
   }
 
-  function getStudyReply(message) {
-    const text = message.toLowerCase();
-
-    if (text.includes("study") || text.includes("plan")) {
-      return "Create a daily study plan, revise lessons from school, and take short breaks.";
-    }
-
-    if (text.includes("exam") || text.includes("test")) {
-      return "Review your notes, practise questions, and check your answers carefully.";
-    }
-
-    if (text.includes("math")) {
-      return "Write down the given information, identify the formula, and solve step by step.";
-    }
-
-    if (text.includes("biology")) {
-      return "Learn key definitions, understand diagrams, and connect each concept to examples.";
-    }
-
-    return "Good question! This offline demo has limited answers. Review your textbook and ask your teacher when you need more help.";
+  if (language === "Amharic") {
+    return "ጥያቄዎን አመሰግናለሁ! በ" + subject +
+      " ላይ ጠይቀዋል። እውነተኛ AI ሲገናኝ ዝርዝር መልስ ይሰጣል።";
   }
 
-  $("#aiForm")?.addEventListener("submit", function (event) {
+  return "Thank you for your question about " + subject +
+    ". The secure AI service is not connected yet. We will connect it through a backend so you can receive real explanations.";
+}
+
+if (aiForm) {
+  aiForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const input = $("#aiInput");
-    const message = input.value.trim();
-
+    const message = aiInput.value.trim();
     if (!message) return;
 
     addChatMessage(message, "user");
+
+    // Temporary response until secure AI backend is connected.
     addChatMessage(getStudyReply(message), "bot");
 
-    input.value = "";
+    aiInput.value = "";
+    aiInput.focus();
   });
+}
+
+document.getElementById("newChatBtn")?.addEventListener("click", function() {
+  showWelcomeMessage();
+});
+
+document.getElementById("clearChatBtn")?.addEventListener("click", function() {
+  showWelcomeMessage();
+});
+
 
   /* PROFILE */
 
