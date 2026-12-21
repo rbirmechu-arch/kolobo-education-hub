@@ -343,58 +343,54 @@ const textbookFiles = {
     });
   });
 
-  // TEXTBOOK AND LEARNING RESOURCES
-  $$("[data-resource]").forEach((button) => {
-    button.addEventListener("click", function () {
-      const resource = button.dataset.resource;
-      const message = $("#resourceMessage");
 
-      if (resource === "Textbook") {
-        const filename = textbookFiles[currentSubject];
+$$("[data-resource]").forEach((button) => {
+  button.addEventListener("click", function () {
+    const resource = button.dataset.resource;
+    const message = $("#resourceMessage");
 
-        if (!filename) {
-          if (message) {
-            message.textContent =
-              "This textbook has not been uploaded yet.";
-          }
-          return;
-        }
+    if (resource === "Textbook") {
+      const filename = textbookFiles[currentSubject];
 
-        const encodedFilename = encodeURIComponent(filename);
-
-        const url =
-          "https://github.com/rbirmechu-arch/" +
-          "kolobo-education-hub/blob/main/" +
-          encodedFilename;
-
-        window.open(url, "_blank", "noopener");
-
+      if (!filename) {
         if (message) {
-          message.textContent =
-            "Opening " + currentSubject + " Grade 9 textbook.";
-        }
-
-        return;
-      }
-
-      if (resource === "Short Notes") {
-        if (message) {
-          message.textContent =
-            "Short Notes for " + currentSubject +
-            " are being prepared.";
+          message.textContent = "This textbook has not been uploaded yet.";
         }
         return;
       }
 
-      if (resource === "Exercises") {
-        if (message) {
-          message.textContent =
-            "Exercises for " + currentSubject +
-            " will be added soon.";
-        }
+      const url =
+        "https://raw.githubusercontent.com/" +
+        "rbirmechu-arch/kolobo-education-hub/main/" +
+        encodeURIComponent(filename);
+
+      window.open(url, "_blank");
+
+      if (message) {
+        message.textContent =
+          "Opening " + currentSubject + " Grade 9 textbook...";
       }
-    });
+      return;
+    }
+
+    if (resource === "Short Notes") {
+      if (message) {
+        message.textContent =
+          "Short Notes for " + currentSubject +
+          " are being prepared.";
+      }
+      return;
+    }
+
+    if (resource === "Exercises") {
+      if (message) {
+        message.textContent =
+          "Exercises for " + currentSubject +
+          " will be added soon.";
+      }
+    }
   });
+});
 
   // =====================================================
   // PRACTICE QUIZ
