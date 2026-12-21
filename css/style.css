@@ -959,3 +959,118 @@ select:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* =====================================
+   KOLOBO AI - PREMIUM CHAT DESIGN
+===================================== */
+
+.ai-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ai-toolbar button {
+  padding: 10px 15px;
+  border: 1px solid var(--blue);
+  border-radius: 12px;
+  background: rgba(8,124,255,.15);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ai-settings label {
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ai-settings select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-light);
+  color: var(--white);
+}
+
+.chat-panel {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--glass);
+  box-shadow: 0 12px 35px rgba(0,120,255,.12);
+}
+
+.chat-messages {
+  min-height: 220px;
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 12px 0 20px;
+}
+
+.chat-bubble {
+  max-width: 90%;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.chat-bubble.bot {
+  align-self: flex-start;
+  color: #e5f2ff;
+  background: rgba(10,65,120,.85);
+  border: 1px solid rgba(0,229,255,.2);
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  color: white;
+  background: linear-gradient(135deg,#087cff,#0052c9);
+}
+
+.chat-form {
+  display: flex;
+  gap: 9px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-form .primary-btn {
+  padding: 11px 17px;
+}
+
+@media(max-width:480px) {
+  .ai-settings {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-form {
+    gap: 6px;
+  }
+
+  .chat-form .primary-btn {
+    padding: 10px;
+  }
+}
