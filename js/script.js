@@ -315,23 +315,89 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    const resourceButton = event.target.closest("[data-resource]");
+const resourceButton = event.target.closest("[data-resource]");
 
-    if (resourceButton) {
-      $("#resourceMessage").textContent =
-        resourceButton.dataset.resource +
-        " for " + currentSubject +
-        " (Grade " + currentGrade +
-        ") has not been uploaded yet.";
+if (resourceButton) {
+  const resource = resourceButton.dataset.resource;
+  const message = $("#resourceMessage");
 
+  if (!message) return;
+
+  if (currentGrade !== "9") {
+    message.textContent =
+      "Currently, only Grade 9 textbooks are available.";
+    return;
+  }
+
+  const textbooks = {
+    "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
+    "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
+    "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
+    "Biology": "Biology Grade 9 Students TextBook Final Revised.pdf",
+    "English": "English Grade 9 TextbookFinal_June 30.pdf",
+    "Geography": "G9-Geography-STB-2023-web.pdf",
+    "History": "History Grade 9 Student TextBook Final Submission (1).pdf",
+    "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
+  };
+
+  if (resource === "Textbook") {
+    const fileName = textbooks[currentSubject];
+
+    if (!fileName) {
+      message.textContent =
+        "The Grade 9 " + currentSubject +
+        " textbook has not been uploaded yet.";
       return;
     }
-  });
 
-  $("#backToBooks")?.addEventListener("click", function () {
-    showPage("booksPage");
-  });
+    const encodedName = encodeURIComponent(fileName);
 
+    const openURL =
+      "https://raw.githubusercontent.com/rbirmechu-arch/kolobo-education-hub/main/" +
+      encodedName;
+
+    const downloadURL =
+      "https://github.com/rbirmechu-arch/kolobo-education-hub/raw/refs/heads/main/" +
+      encodedName;
+
+    message.replaceChildren();
+
+    const title = document.createElement("p");
+    title.textContent =
+      currentSubject + " Grade 9 Textbook is ready!";
+
+    const openLink = document.createElement("a");
+    openLink.href = openURL;
+    openLink.target = "_blank";
+    openLink.rel = "noopener noreferrer";
+    openLink.className = "primary-btn";
+    openLink.textContent = "📖 Open Textbook";
+
+    const downloadLink = document.createElement("a");
+    downloadLink.href = downloadURL;
+    downloadLink.className = "primary-btn";
+    downloadLink.textContent = "📥 Free Download";
+
+    message.append(title, openLink, downloadLink);
+    return;
+  }
+
+  if (resource === "Short Notes") {
+    message.textContent =
+      "Short Notes for Grade 9 " + currentSubject +
+      " will be added soon.";
+    return;
+  }
+
+  if (resource === "Exercises") {
+    message.textContent =
+      "Exercises for Grade 9 " + currentSubject +
+      " will be added soon.";
+    return;
+  }
+}
+   
+    
   /* GRADE SELECTOR */
 
   $$("[data-grade]").forEach(function (button) {
