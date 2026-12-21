@@ -1,8 +1,9 @@
- 
-/* =====================================================
+from pathlib import Path
+
+js = r'''/* =====================================================
    KOLOBO EDUCATION HUB
    COMPLETE APPLICATION JAVASCRIPT
-   Version 3.0
+   Version 3.1 - Books links and navigation fixes
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -23,8 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
   let questionIndex = 0;
   let score = 0;
   let questionAnswered = false;
-
-  /* SAFE STORAGE */
 
   function readStorage(key, fallback) {
     try {
@@ -53,54 +52,27 @@ document.addEventListener("DOMContentLoaded", function () {
   function setMessage(message, color) {
     const element = $("#authMessage");
     if (!element) return;
-
     element.textContent = message;
     element.style.color = color || "#00e5ff";
   }
 
-  function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, function (character) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      }[character];
-    });
-  }
-
-  /* PASSWORD HASHING FOR LOCAL DEMO */
-
   async function hashPassword(password) {
-    if (window.crypto && window.crypto.subtle) {
-      const data = new TextEncoder().encode(password);
-      const hash = await window.crypto.subtle.digest("SHA-256", data);
-
-      return Array.from(new Uint8Array(hash))
-        .map((byte) => byte.toString(16).padStart(2, "0"))
-        .join("");
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error("Secure password storage is unavailable in this environment.");
     }
-
-    throw new Error(
-      "Secure password storage is unavailable in this environment."
-    );
+    const data = new TextEncoder().encode(password);
+    const hash = await window.crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hash))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
   }
 
   /* PAGE NAVIGATION */
 
   const pageIds = [
-    "welcomePage",
-    "authPage",
-    "dashboardPage",
-    "booksPage",
-    "subjectPage",
-    "videosPage",
-    "examsPage",
-    "aiPage",
-    "resultsPage",
-    "plannerPage",
-    "profilePage"
+    "welcomePage", "authPage", "dashboardPage", "booksPage",
+    "subjectPage", "videosPage", "examsPage", "aiPage",
+    "resultsPage", "plannerPage", "profilePage"
   ];
 
   function showPage(pageId) {
@@ -110,13 +82,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const target = document.getElementById(pageId);
-
     if (!target) {
       console.error("Page not found:", pageId);
       return;
     }
 
-    pageIds.forEach(function (id) {
+    pageIds.forEach((id) => {
       const page = document.getElementById(id);
       if (page) page.hidden = true;
     });
@@ -129,7 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (pageId === "plannerPage") renderTasks();
   }
 
-  /* AUTH TABS */
+  /* AUTHENTICATION */
 
   function switchAuthTab(tab) {
     const loginForm = $("#loginForm");
@@ -137,43 +108,34 @@ document.addEventListener("DOMContentLoaded", function () {
     const loginTab = $("#loginTab");
     const signupTab = $("#signupTab");
 
-    if (!loginForm || !signupForm) return;
+    if (!loginForm || !signupForm || !loginTab || !signupTab) return;
 
     const isLogin = tab === "login";
-
     loginForm.hidden = !isLogin;
     signupForm.hidden = isLogin;
-
     loginTab.classList.toggle("active", isLogin);
     signupTab.classList.toggle("active", !isLogin);
-
     setMessage("");
   }
 
   $("#loginTab")?.addEventListener("click", () => switchAuthTab("login"));
   $("#signupTab")?.addEventListener("click", () => switchAuthTab("signup"));
 
-  $$("[data-auth-switch]").forEach(function (button) {
-    button.addEventListener("click", function () {
+  $$("[data-auth-switch]").forEach((button) => {
+    button.addEventListener("click", () => {
       switchAuthTab(button.dataset.authSwitch);
     });
   });
 
-  /* WELCOME BUTTON */
-
-  $("#startBtn")?.addEventListener("click", function () {
-    showPage("authPage");
-  });
-
-  /* SIGN UP */
+  $("#startBtn")?.addEventListener("click", () => showPage("authPage"));
 
   $("#signupForm")?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const name = $("#signupName").value.trim();
-    const email = $("#signupEmail").value.trim().toLowerCase();
-    const grade = $("#signupGrade").value;
-    const password = $("#signupPassword").value;
+    const name = $("#signupName")?.value.trim() || "";
+    const email = $("#signupEmail")?.value.trim().toLowerCase() || "";
+    const grade = $("#signupGrade")?.value || "";
+    const password = $("#signupPassword")?.value || "";
 
     if (!name || !email || !grade || password.length < 6) {
       setMessage("Please complete all fields correctly.", "#ff9292");
@@ -181,7 +143,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const users = readStorage(STORAGE.users, []);
-
     if (users.some((user) => user.email === email)) {
       setMessage("This email already has an account.", "#ff9292");
       return;
@@ -191,33 +152,26 @@ document.addEventListener("DOMContentLoaded", function () {
     if (submitButton) submitButton.disabled = true;
 
     try {
-      const passwordHash = await hashPassword(password);
-
       const user = {
         id: Date.now().toString(),
         name,
         email,
         grade,
-        passwordHash,
+        passwordHash: await hashPassword(password),
         createdAt: new Date().toISOString()
       };
 
       users.push(user);
-
       if (!writeStorage(STORAGE.users, users)) {
         throw new Error("Could not save your account on this device.");
       }
 
       writeStorage(STORAGE.currentUser, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        grade: user.grade
+        id: user.id, name: user.name, email: user.email, grade: user.grade
       });
 
       $("#signupForm").reset();
       setMessage("Account created successfully!");
-
       enterDashboard();
     } catch (error) {
       setMessage(error.message || "Could not create account.", "#ff9292");
@@ -226,14 +180,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  /* LOGIN */
-
   $("#loginForm")?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const email = $("#loginEmail").value.trim().toLowerCase();
-    const password = $("#loginPassword").value;
-
+    const email = $("#loginEmail")?.value.trim().toLowerCase() || "";
+    const password = $("#loginPassword")?.value || "";
     const users = readStorage(STORAGE.users, []);
     const user = users.find((item) => item.email === email);
 
@@ -247,17 +198,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
       const passwordHash = await hashPassword(password);
-
       if (passwordHash !== user.passwordHash) {
         setMessage("Incorrect password.", "#ff9292");
         return;
       }
 
       writeStorage(STORAGE.currentUser, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        grade: user.grade
+        id: user.id, name: user.name, email: user.email, grade: user.grade
       });
 
       $("#loginForm").reset();
@@ -269,67 +216,19 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  /* DASHBOARD */
-
   function enterDashboard() {
     const user = getCurrentUser();
-
-    if (user) {
-      $("#studentGreeting").textContent =
-        "Hello, " + user.name + "! Welcome back.";
+    const greeting = $("#studentGreeting");
+    if (user && greeting) {
+      greeting.textContent = "Hello, " + user.name + "! Welcome back.";
     }
-
     showPage("dashboardPage");
   }
 
-  /* GENERAL NAVIGATION */
+  /* GRADE 9 TEXTBOOK FILES
+     These names must exactly match the PDF names in the GitHub repository. */
 
-  document.addEventListener("click", function (event) {
-    const pageButton = event.target.closest("[data-page]");
-
-    if (pageButton) {
-      showPage(pageButton.dataset.page);
-      return;
-    }
-
-    const backButton = event.target.closest("[data-back]");
-
-    if (backButton) {
-      showPage("dashboardPage");
-      return;
-    }
-
-    const subjectButton = event.target.closest("[data-subject]");
-
-    if (subjectButton) {
-      currentSubject = subjectButton.dataset.subject;
-
-      $("#subjectTitle").textContent = currentSubject;
-      $("#subjectGrade").textContent = "GRADE " + currentGrade;
-
-      $("#resourceMessage").textContent =
-        currentSubject + " resources for Grade " + currentGrade +
-        " will appear here when files are added.";
-
-      showPage("subjectPage");
-      return;
-    }
-
-const resourceButton = event.target.closest("[data-resource]");
-
-if (resourceButton) {
-  const resource = resourceButton.dataset.resource;
-  const message = $("#resourceMessage");
-
-  if (!message) return;
-
-  if (currentGrade !== "9") {
-    message.textContent =
-      "Currently, only Grade 9 textbooks are available.";
-    return;
-  }
-
-  const textbooks = {
+  const textbookFiles = {
     "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
     "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
     "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
@@ -340,80 +239,130 @@ if (resourceButton) {
     "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
   };
 
-  if (resource === "Textbook") {
-    const fileName = textbooks[currentSubject];
+  function showResourceMessage(text) {
+    const message = $("#resourceMessage");
+    if (message) message.textContent = text;
+  }
+
+  function showTextbookLinks(subject) {
+    const fileName = textbookFiles[subject];
+    const message = $("#resourceMessage");
+
+    if (!message) return;
 
     if (!fileName) {
-      message.textContent =
-        "The Grade 9 " + currentSubject +
-        " textbook has not been uploaded yet.";
+      showResourceMessage(
+        "The Grade 9 " + subject + " textbook has not been added yet."
+      );
       return;
     }
 
-    const encodedName = encodeURIComponent(fileName);
-
-    const openURL =
-      "https://raw.githubusercontent.com/rbirmechu-arch/kolobo-education-hub/main/" +
-      encodedName;
-
-    const downloadURL =
-      "https://github.com/rbirmechu-arch/kolobo-education-hub/raw/refs/heads/main/" +
-      encodedName;
+    const encodedFileName = encodeURIComponent(fileName);
+    const base = "https://github.com/rbirmechu-arch/kolobo-education-hub";
+    const openURL = base + "/raw/refs/heads/main/" + encodedFileName;
+    const downloadURL = base + "/raw/refs/heads/main/" + encodedFileName;
 
     message.replaceChildren();
 
     const title = document.createElement("p");
-    title.textContent =
-      currentSubject + " Grade 9 Textbook is ready!";
+    title.textContent = subject + " Grade 9 Textbook";
 
     const openLink = document.createElement("a");
     openLink.href = openURL;
     openLink.target = "_blank";
     openLink.rel = "noopener noreferrer";
     openLink.className = "primary-btn";
-    openLink.textContent = "📖 Open Textbook";
+    openLink.textContent = "Open Textbook";
 
     const downloadLink = document.createElement("a");
     downloadLink.href = downloadURL;
+    downloadLink.setAttribute("download", fileName);
+    downloadLink.rel = "noopener noreferrer";
     downloadLink.className = "primary-btn";
-    downloadLink.textContent = "📥 Free Download";
+    downloadLink.textContent = "Free Download";
 
-    message.append(title, openLink, downloadLink);
-    return;
+    message.append(title, openLink, document.createTextNode(" "), downloadLink);
   }
 
-  if (resource === "Short Notes") {
-    message.textContent =
-      "Short Notes for Grade 9 " + currentSubject +
-      " will be added soon.";
-    return;
-  }
+  /* GENERAL NAVIGATION AND BOOK RESOURCES */
 
-  if (resource === "Exercises") {
-    message.textContent =
-      "Exercises for Grade 9 " + currentSubject +
-      " will be added soon.";
-    return;
-  }
-}
-   
-    
+  document.addEventListener("click", function (event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const pageButton = target.closest("[data-page]");
+    if (pageButton) {
+      showPage(pageButton.dataset.page);
+      return;
+    }
+
+    const backButton = target.closest("[data-back]");
+    if (backButton) {
+      showPage("dashboardPage");
+      return;
+    }
+
+    const subjectButton = target.closest("[data-subject]");
+    if (subjectButton) {
+      currentSubject = subjectButton.dataset.subject || "Mathematics";
+
+      const subjectTitle = $("#subjectTitle");
+      const subjectGrade = $("#subjectGrade");
+      if (subjectTitle) subjectTitle.textContent = currentSubject;
+      if (subjectGrade) subjectGrade.textContent = "GRADE " + currentGrade;
+
+      showResourceMessage(
+        "Choose Textbook, Short Notes or Exercises for " +
+        currentSubject + " (Grade " + currentGrade + ")."
+      );
+      showPage("subjectPage");
+      return;
+    }
+
+    const resourceButton = target.closest("[data-resource]");
+    if (resourceButton) {
+      const resource = resourceButton.dataset.resource;
+
+      if (currentGrade !== "9") {
+        showResourceMessage("Currently, only Grade 9 materials are available.");
+        return;
+      }
+
+      if (resource === "Textbook") {
+        showTextbookLinks(currentSubject);
+      } else if (resource === "Short Notes") {
+        showResourceMessage(
+          "Short Notes for Grade 9 " + currentSubject +
+          " will be added soon."
+        );
+      } else if (resource === "Exercises") {
+        showResourceMessage(
+          "Exercises for Grade 9 " + currentSubject +
+          " will be added soon."
+        );
+      } else {
+        showResourceMessage("This resource is not available yet.");
+      }
+    }
+  });
+
+  $("#backToBooks")?.addEventListener("click", () => showPage("booksPage"));
+
   /* GRADE SELECTOR */
 
-  $$("[data-grade]").forEach(function (button) {
+  $$("[data-grade]").forEach((button) => {
     button.addEventListener("click", function () {
-      currentGrade = button.dataset.grade;
-
+      currentGrade = button.dataset.grade || "9";
       $$("[data-grade]").forEach((item) => {
         item.classList.toggle("active", item === button);
       });
 
-      $("#bookGradeTitle").textContent =
-        "Grade " + currentGrade + " Subjects";
+      const title = $("#bookGradeTitle");
+      if (title) title.textContent = "Grade " + currentGrade + " Subjects";
     });
   });
 
-  /* QUIZ QUESTIONS */
+  /* QUIZ */
 
   const questions = [
     {
@@ -450,51 +399,43 @@ if (resourceButton) {
 
   function renderQuestion() {
     const question = questions[questionIndex];
-
-    $("#quizProgress").textContent =
-      "Question " + (questionIndex + 1) + " of " + questions.length;
-
-    $("#quizScore").textContent = "Score: " + score;
-    $("#questionText").textContent = question.question;
-    $("#quizFeedback").textContent = "";
-    $("#nextQuestionBtn").disabled = true;
-
+    const progress = $("#quizProgress");
+    const quizScore = $("#quizScore");
+    const questionText = $("#questionText");
+    const feedback = $("#quizFeedback");
+    const nextButton = $("#nextQuestionBtn");
     const optionsContainer = $("#answerOptions");
-    optionsContainer.replaceChildren();
 
+    if (!progress || !quizScore || !questionText || !feedback ||
+        !nextButton || !optionsContainer) return;
+
+    progress.textContent = "Question " + (questionIndex + 1) +
+      " of " + questions.length;
+    quizScore.textContent = "Score: " + score;
+    questionText.textContent = question.question;
+    feedback.textContent = "";
+    nextButton.disabled = true;
+    optionsContainer.replaceChildren();
     questionAnswered = false;
 
-    question.options.forEach(function (option, index) {
+    question.options.forEach((option, index) => {
       const button = document.createElement("button");
-
       button.type = "button";
       button.className = "answer-option";
-      button.textContent =
-        String.fromCharCode(65 + index) + ". " + option;
-
-      button.addEventListener("click", function () {
-        checkAnswer(index);
-      });
-
+      button.textContent = String.fromCharCode(65 + index) + ". " + option;
+      button.addEventListener("click", () => checkAnswer(index));
       optionsContainer.appendChild(button);
     });
   }
 
   function checkAnswer(selectedIndex) {
     if (questionAnswered) return;
-
     questionAnswered = true;
 
     const question = questions[questionIndex];
-    const buttons = $$(".answer-option");
-
-    buttons.forEach(function (button, index) {
+    $$(".answer-option").forEach((button, index) => {
       button.disabled = true;
-
-      if (index === question.answer) {
-        button.classList.add("correct");
-      }
-
+      if (index === question.answer) button.classList.add("correct");
       if (index === selectedIndex && selectedIndex !== question.answer) {
         button.classList.add("incorrect");
       }
@@ -502,20 +443,19 @@ if (resourceButton) {
 
     if (selectedIndex === question.answer) {
       score++;
-      $("#quizFeedback").textContent =
-        "Correct! " + question.explanation;
-    } else {
-      $("#quizFeedback").textContent =
-        "Not quite. " + question.explanation;
+      if ($("#quizFeedback")) {
+        $("#quizFeedback").textContent = "Correct! " + question.explanation;
+      }
+    } else if ($("#quizFeedback")) {
+      $("#quizFeedback").textContent = "Not quite. " + question.explanation;
     }
 
-    $("#quizScore").textContent = "Score: " + score;
-    $("#nextQuestionBtn").disabled = false;
+    if ($("#quizScore")) $("#quizScore").textContent = "Score: " + score;
+    if ($("#nextQuestionBtn")) $("#nextQuestionBtn").disabled = false;
   }
 
   function finishQuiz() {
     const percentage = Math.round((score / questions.length) * 100);
-
     const results = readStorage(STORAGE.results, []);
 
     results.unshift({
@@ -524,40 +464,35 @@ if (resourceButton) {
       percentage,
       date: new Date().toLocaleDateString()
     });
-
     writeStorage(STORAGE.results, results.slice(0, 30));
 
-    $("#questionText").textContent = "Quiz completed!";
-    $("#answerOptions").replaceChildren();
-    $("#quizProgress").textContent = "Completed";
-    $("#quizScore").textContent = percentage + "%";
-    $("#quizFeedback").textContent =
-      "You scored " + score + " out of " + questions.length + ".";
-
-    $("#nextQuestionBtn").hidden = true;
-    $("#restartQuizBtn").hidden = false;
+    if ($("#questionText")) $("#questionText").textContent = "Quiz completed!";
+    $("#answerOptions")?.replaceChildren();
+    if ($("#quizProgress")) $("#quizProgress").textContent = "Completed";
+    if ($("#quizScore")) $("#quizScore").textContent = percentage + "%";
+    if ($("#quizFeedback")) {
+      $("#quizFeedback").textContent =
+        "You scored " + score + " out of " + questions.length + ".";
+    }
+    if ($("#nextQuestionBtn")) $("#nextQuestionBtn").hidden = true;
+    if ($("#restartQuizBtn")) $("#restartQuizBtn").hidden = false;
   }
 
   $("#nextQuestionBtn")?.addEventListener("click", function () {
     if (!questionAnswered) return;
-
     questionIndex++;
-
     if (questionIndex >= questions.length) {
       finishQuiz();
-      return;
+    } else {
+      renderQuestion();
     }
-
-    renderQuestion();
   });
 
   $("#restartQuizBtn")?.addEventListener("click", function () {
     questionIndex = 0;
     score = 0;
-
-    $("#nextQuestionBtn").hidden = false;
-    $("#restartQuizBtn").hidden = true;
-
+    if ($("#nextQuestionBtn")) $("#nextQuestionBtn").hidden = false;
+    if ($("#restartQuizBtn")) $("#restartQuizBtn").hidden = true;
     renderQuestion();
   });
 
@@ -567,16 +502,17 @@ if (resourceButton) {
 
   function renderResults() {
     const results = readStorage(STORAGE.results, []);
-
-    $("#totalQuizzes").textContent = results.length;
-
-    const best = results.length
-      ? Math.max(...results.map((item) => item.percentage))
-      : 0;
-
-    $("#bestScore").textContent = best + "%";
-
+    const total = $("#totalQuizzes");
+    const bestScore = $("#bestScore");
     const container = $("#resultsList");
+
+    if (!total || !bestScore || !container) return;
+
+    total.textContent = results.length;
+    const best = results.length
+      ? Math.max(...results.map((item) => Number(item.percentage) || 0))
+      : 0;
+    bestScore.textContent = best + "%";
     container.replaceChildren();
 
     if (!results.length) {
@@ -588,18 +524,14 @@ if (resourceButton) {
       return;
     }
 
-    results.forEach(function (result) {
+    results.forEach((result) => {
       const item = document.createElement("div");
       item.className = "result-item";
-
       const date = document.createElement("span");
-      date.textContent = result.date;
-
+      date.textContent = result.date || "";
       const value = document.createElement("strong");
-      value.textContent =
-        result.score + "/" + result.total + " (" +
-        result.percentage + "%)";
-
+      value.textContent = result.score + "/" + result.total +
+        " (" + result.percentage + "%)";
       item.append(date, value);
       container.appendChild(item);
     });
@@ -610,6 +542,7 @@ if (resourceButton) {
   function renderTasks() {
     const tasks = readStorage(STORAGE.tasks, []);
     const list = $("#taskList");
+    if (!list) return;
 
     list.replaceChildren();
 
@@ -621,14 +554,13 @@ if (resourceButton) {
       return;
     }
 
-    tasks.forEach(function (task) {
+    tasks.forEach((task) => {
       const item = document.createElement("li");
       item.className = "task-item";
 
       const details = document.createElement("div");
       const name = document.createElement("strong");
       const date = document.createElement("small");
-
       name.textContent = task.title;
       date.textContent = task.date;
       details.append(name, date);
@@ -637,11 +569,9 @@ if (resourceButton) {
       remove.type = "button";
       remove.textContent = "Delete";
       remove.setAttribute("aria-label", "Delete " + task.title);
-
-      remove.addEventListener("click", function () {
+      remove.addEventListener("click", () => {
         const updated = readStorage(STORAGE.tasks, [])
           .filter((entry) => entry.id !== task.id);
-
         writeStorage(STORAGE.tasks, updated);
         renderTasks();
       });
@@ -653,19 +583,12 @@ if (resourceButton) {
 
   $("#plannerForm")?.addEventListener("submit", function (event) {
     event.preventDefault();
-
-    const title = $("#taskInput").value.trim();
-    const date = $("#taskDate").value;
-
+    const title = $("#taskInput")?.value.trim() || "";
+    const date = $("#taskDate")?.value || "";
     if (!title || !date) return;
 
     const tasks = readStorage(STORAGE.tasks, []);
-
-    tasks.push({
-      id: Date.now().toString(),
-      title,
-      date
-    });
+    tasks.push({ id: Date.now().toString(), title, date });
 
     if (!writeStorage(STORAGE.tasks, tasks)) {
       alert("Could not save the task on this device.");
@@ -676,99 +599,75 @@ if (resourceButton) {
     renderTasks();
   });
 
-  
-// =====================================
-// KOLOBO AI - CHAT CONTROLLER
-// =====================================
+  /* KOLOBO AI - OFFLINE DEMO UNTIL SECURE BACKEND IS CONNECTED */
 
-const chatMessages = document.getElementById("chatMessages");
-const aiForm = document.getElementById("aiForm");
-const aiInput = document.getElementById("aiInput");
-const aiSubject = document.getElementById("aiSubject");
-const aiLanguage = document.getElementById("aiLanguage");
+  const chatMessages = $("#chatMessages");
+  const aiForm = $("#aiForm");
+  const aiInput = $("#aiInput");
+  const aiSubject = $("#aiSubject");
+  const aiLanguage = $("#aiLanguage");
 
-function addChatMessage(message, type) {
-  if (!chatMessages) return;
-
-  const bubble = document.createElement("p");
-  bubble.className = "chat-bubble " + type;
-  bubble.textContent = message;
-
-  chatMessages.appendChild(bubble);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-function showWelcomeMessage() {
-  if (!chatMessages) return;
-
-  chatMessages.innerHTML = "";
-
-  addChatMessage(
-    "👋 Welcome to Kolobo AI! Ask me a Grade 9 study question.",
-    "bot"
-  );
-}
-
-function getStudyReply(message) {
-  const subject = aiSubject?.value || "General";
-  const language = aiLanguage?.value || "English";
-
-  if (language === "Afaan Oromo") {
-    return "Gaaffii kee galatoomi! Mata duree " + subject +
-      " irratti gaafatteetta. AI dhugaa walqabsiisuun deebii bal'aa fi tartiibaan siif kennina.";
+  function addChatMessage(message, type) {
+    if (!chatMessages) return;
+    const bubble = document.createElement("p");
+    bubble.className = "chat-bubble " + type;
+    bubble.textContent = message;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  if (language === "Amharic") {
-    return "ጥያቄዎን አመሰግናለሁ! በ" + subject +
-      " ላይ ጠይቀዋል። እውነተኛ AI ሲገናኝ ዝርዝር መልስ ይሰጣል።";
+  function showWelcomeMessage() {
+    if (!chatMessages) return;
+    chatMessages.replaceChildren();
+    addChatMessage(
+      "👋 Welcome to Kolobo AI! Ask me a Grade 9 study question.",
+      "bot"
+    );
   }
 
-  return "Thank you for your question about " + subject +
-    ". The secure AI service is not connected yet. We will connect it through a backend so you can receive real explanations.";
-}
+  function getStudyReply() {
+    const subject = aiSubject?.value || "General";
+    const language = aiLanguage?.value || "English";
 
-if (aiForm) {
-  aiForm.addEventListener("submit", function(event) {
+    if (language === "Afaan Oromo") {
+      return "Gaaffii kee galatoomi! Mata duree " + subject +
+        " irratti gaafatteetta. Tajaajilli AI dhugaa ammallee hin walqabanne.";
+    }
+    if (language === "Amharic") {
+      return "ጥያቄዎን አመሰግናለሁ! በ" + subject +
+        " ላይ ጠይቀዋል። እውነተኛ AI አገልግሎት ገና አልተገናኘም።";
+    }
+    return "Thank you for your question about " + subject +
+      ". The real AI service is not connected yet.";
+  }
+
+  aiForm?.addEventListener("submit", function (event) {
     event.preventDefault();
-
-    const message = aiInput.value.trim();
+    const message = aiInput?.value.trim() || "";
     if (!message) return;
 
     addChatMessage(message, "user");
-
-    // Temporary response until secure AI backend is connected.
-    addChatMessage(getStudyReply(message), "bot");
-
+    addChatMessage(getStudyReply(), "bot");
     aiInput.value = "";
     aiInput.focus();
   });
-}
 
-document.getElementById("newChatBtn")?.addEventListener("click", function() {
-  showWelcomeMessage();
-});
+  $("#newChatBtn")?.addEventListener("click", showWelcomeMessage);
+  $("#clearChatBtn")?.addEventListener("click", showWelcomeMessage);
 
-document.getElementById("clearChatBtn")?.addEventListener("click", function() {
-  showWelcomeMessage();
-});
-
-
-  /* PROFILE */
+  /* PROFILE AND LOGOUT */
 
   function renderProfile() {
     const user = getCurrentUser();
-
     if (!user) {
       showPage("authPage");
       return;
     }
 
-    $("#profileName").textContent = user.name;
-    $("#profileEmail").textContent = user.email;
-    $("#profileGrade").textContent = "Grade " + user.grade;
+    if ($("#profileName")) $("#profileName").textContent = user.name;
+    if ($("#profileEmail")) $("#profileEmail").textContent = user.email;
+    if ($("#profileGrade")) $("#profileGrade").textContent = "Grade " + user.grade;
   }
-
-  /* LOGOUT */
 
   $("#logoutBtn")?.addEventListener("click", function () {
     localStorage.removeItem(STORAGE.currentUser);
@@ -841,19 +740,15 @@ document.getElementById("clearChatBtn")?.addEventListener("click", function() {
     const language = translations[this.value] ? this.value : "en";
     const words = translations[language];
 
-    $$("[data-i18n]").forEach(function (element) {
+    $$("[data-i18n]").forEach((element) => {
       const key = element.dataset.i18n;
-
-      if (words[key]) {
-        element.textContent = words[key];
-      }
+      if (words[key]) element.textContent = words[key];
     });
   });
 
   /* INITIAL APP STATE */
 
   const existingUser = getCurrentUser();
-
   if (existingUser) {
     enterDashboard();
   } else {
@@ -862,3 +757,8 @@ document.getElementById("clearChatBtn")?.addEventListener("click", function() {
 
   console.log("Kolobo Education Hub initialized.");
 });
+'''
+
+path = Path("/mnt/data/script.js")
+path.write_text(js, encoding="utf-8")
+print(f"Created {path} ({len(js.splitlines())} lines)")
