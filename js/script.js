@@ -1,11 +1,15 @@
 /* =====================================================
    KOLOBO EDUCATION HUB
    COMPLETE APPLICATION JAVASCRIPT
-   Version 4.0
+   Version 4.1
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
+
+  // =====================================================
+  // 1. BASIC HELPERS AND STORAGE
+  // =====================================================
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => document.querySelectorAll(selector);
@@ -47,7 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function saveData(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.error("Could not save app data:", error);
+    }
   }
 
   function showPage(pageId) {
@@ -73,6 +81,10 @@ document.addEventListener("DOMContentLoaded", function () {
     box.style.color = color || "#00e5ff";
   }
 
+  // =====================================================
+  // 2. LOGIN AND SIGN UP
+  // =====================================================
+
   function switchAuth(mode) {
     const loginForm = $("#loginForm");
     const signupForm = $("#signupForm");
@@ -93,25 +105,27 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   async function hashPassword(password) {
-    if (window.crypto && crypto.subtle) {
-      const data = new TextEncoder().encode(password);
-      const hash = await crypto.subtle.digest("SHA-256", data);
+    if (window.crypto && window.crypto.subtle) {
+      try {
+        const data = new TextEncoder().encode(password);
+        const hash = await window.crypto.subtle.digest("SHA-256", data);
 
-      return Array.from(new Uint8Array(hash))
-        .map((byte) => byte.toString(16).padStart(2, "0"))
-        .join("");
+        return Array.from(new Uint8Array(hash))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
+      } catch (error) {
+        console.error("Password hashing failed:", error);
+      }
     }
 
     return password;
   }
 
-  // WELCOME BUTTON
   $("#startBtn")?.addEventListener("click", function () {
     showPage("authPage");
     switchAuth("login");
   });
 
-  // AUTH TAB BUTTONS
   $("#loginTab")?.addEventListener("click", () => switchAuth("login"));
   $("#signupTab")?.addEventListener("click", () => switchAuth("signup"));
 
@@ -125,12 +139,12 @@ document.addEventListener("DOMContentLoaded", function () {
   $("#signupForm")?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const name = $("#signupName").value.trim();
-    const email = $("#signupEmail").value.trim().toLowerCase();
-    const grade = $("#signupGrade").value;
-    const password = $("#signupPassword").value;
+    const name = $("#signupName")?.value.trim();
+    const email = $("#signupEmail")?.value.trim().toLowerCase();
+    const grade = $("#signupGrade")?.value;
+    const password = $("#signupPassword")?.value;
 
-    if (!name || !email || !grade || password.length < 6) {
+    if (!name || !email || !grade || !password || password.length < 6) {
       showMessage("Please complete all fields correctly.", "#ff7777");
       return;
     }
@@ -163,7 +177,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     $("#signupForm").reset();
-
     showDashboard();
   });
 
@@ -171,8 +184,13 @@ document.addEventListener("DOMContentLoaded", function () {
   $("#loginForm")?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
-    const email = $("#loginEmail").value.trim().toLowerCase();
-    const password = $("#loginPassword").value;
+    const email = $("#loginEmail")?.value.trim().toLowerCase();
+    const password = $("#loginPassword")?.value;
+
+    if (!email || !password) {
+      showMessage("Enter your email and password.", "#ff7777");
+      return;
+    }
 
     const users = readData(STORAGE.users, []);
     const passwordHash = await hashPassword(password);
@@ -215,18 +233,31 @@ document.addEventListener("DOMContentLoaded", function () {
     showPage("dashboardPage");
   }
 
-  // MAIN PAGE NAVIGATION
+  // =====================================================
+  // 3. MAIN PAGE NAVIGATION
+  // =====================================================
+
   $$("[data-page]").forEach((button) => {
     button.addEventListener("click", function () {
       const target = button.dataset.page;
 
       if (target === "profilePage") updateProfile();
 
+      if (target === "resultsPage") updateResults();
+
+      if (target === "plannerPage") renderTasks();
+
+      if (target === "examsPage") {
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        renderQuestion();
+      }
+
       showPage(target);
     });
   });
 
-  // BACK BUTTONS
   $$("[data-back]").forEach((button) => {
     button.addEventListener("click", function () {
       showPage("dashboardPage");
@@ -237,30 +268,52 @@ document.addEventListener("DOMContentLoaded", function () {
     showPage("booksPage");
   });
 
-  // STOP UNEXPECTED FORM SUBMISSIONS
+  // Prevent unwanted form submissions
   $$("form").forEach((form) => {
-    if (!["loginForm", "signupForm", "aiForm", "plannerForm"]
-      .includes(form.id)) {
-      form.addEventListener("submit", (event) => event.preventDefault());
+    if (![
+      "loginForm",
+      "signupForm",
+      "aiForm",
+      "plannerForm"
+    ].includes(form.id)) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+      });
     }
   });
 
-  // KUTAA 2: BOOKS AND QUIZ  // =====================================================
-  // GRADE 9 BOOKS LIBRARY
+  // =====================================================
+  // 4. GRADE 9 BOOKS LIBRARY
   // =====================================================
 
-   
-const textbookFiles = {
-  "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
-  "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
-  "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
-  "Biology": "Biology Grade 9 Students TextBook  Final Revised.pdf",
-  "English": "English Grade 9 TextbookFinal_June 30.pdf",
-  "Geography": "G9-Geography-STB-2023-web.pdf",
-  "History": "History Grade 9 Student TextBook Final Submission (1).pdf",
-  "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
-};
+  /*
+    IMPORTANT:
+    These filenames must match the PDF filenames
+    in the ROOT of your GitHub repository.
 
+    Information Technology is included in the subject
+    list, but its PDF filename is not yet available here.
+  */
+
+  const textbookFiles = {
+    "Mathematics": "grade 9-mathematics_fetena_net_d3e7.pdf",
+
+    "Physics": "Physics Grade 9 StudentTextbook Final version .pdf",
+
+    "Chemistry": "G9-Chemistry-STB-2023-web.pdf",
+
+    "Biology": "Biology Grade 9 Students TextBook  Final Revised.pdf",
+
+    "English": "English Grade 9 TextbookFinal_June 30.pdf",
+
+    "Geography": "G9-Geography-STB-2023-web.pdf",
+
+    "History": "History Grade 9 Student TextBook Final Submission (1).pdf",
+
+    "Economics": "Economics_grade_9_Students_textbook_final_version_T_2_Copy.pdf"
+
+    // Add the IT PDF filename here when it is available.
+  };
 
   const availableSubjects = [
     "Mathematics",
@@ -270,9 +323,31 @@ const textbookFiles = {
     "English",
     "Geography",
     "History",
-    "Economics"
+    "Economics",
+    "Information Technology"
   ];
 
+  /*
+    GitHub repository address.
+    The PDFs are expected to be in the repository root.
+  */
+
+  const GITHUB_RAW_BASE =
+    "https://raw.githubusercontent.com/rbirmechu-arch/kolobo-education-hub/main/";
+
+  function getTextbookURL(filename) {
+    return GITHUB_RAW_BASE + encodeURIComponent(filename);
+  }
+
+  function showResourceMessage(message, color) {
+    const box = $("#resourceMessage");
+    if (!box) return;
+
+    box.textContent = message;
+    box.style.color = color || "#00e5ff";
+  }
+
+  // UPDATE SELECTED GRADE
   function updateBookGrade() {
     const title = $("#bookGradeTitle");
     const gradeButtons = $$("[data-grade]");
@@ -293,24 +368,23 @@ const textbookFiles = {
     subjectCards.forEach((card) => {
       const subject = card.dataset.subject;
 
-      card.hidden = currentGrade !== "9" ||
+      card.hidden =
+        currentGrade !== "9" ||
         !availableSubjects.includes(subject);
     });
 
+    $("#gradeNotice")?.remove();
+
     if (currentGrade !== "9") {
       const message = document.createElement("p");
+
       message.className = "notice";
       message.id = "gradeNotice";
       message.textContent =
         "Currently, Grade 9 textbooks are available. " +
         "Other grades will be added later.";
 
-      const oldMessage = $("#gradeNotice");
-      oldMessage?.remove();
-
       $("#subjectGrid")?.after(message);
-    } else {
-      $("#gradeNotice")?.remove();
     }
   }
 
@@ -321,7 +395,7 @@ const textbookFiles = {
     });
   });
 
-  // OPEN SUBJECT
+  // OPEN A SUBJECT
   $$("[data-subject]").forEach((button) => {
     button.addEventListener("click", function () {
       currentSubject = button.dataset.subject;
@@ -332,68 +406,85 @@ const textbookFiles = {
       if (title) title.textContent = currentSubject;
       if (grade) grade.textContent = "GRADE " + currentGrade;
 
-      const message = $("#resourceMessage");
-
-      if (message) {
-        message.textContent =
-          "Choose Textbook, Short Notes or Exercises.";
-      }
+      showResourceMessage(
+        "Choose Textbook, Short Notes or Exercises."
+      );
 
       showPage("subjectPage");
     });
   });
 
+  // OPEN TEXTBOOK
+  function openTextbook() {
+    const filename = textbookFiles[currentSubject];
 
-$$("[data-resource]").forEach((button) => {
-  button.addEventListener("click", function () {
-    const resource = button.dataset.resource;
-    const message = $("#resourceMessage");
+    if (!filename) {
+      showResourceMessage(
+        currentSubject +
+        " textbook PDF has not been added to the repository yet.",
+        "#ffbb55"
+      );
+      return;
+    }
 
-    if (resource === "Textbook") {
-      const filename = textbookFiles[currentSubject];
+    const url = getTextbookURL(filename);
 
-      if (!filename) {
-        if (message) {
-          message.textContent = "This textbook has not been uploaded yet.";
-        }
+    showResourceMessage(
+      "Opening " + currentSubject + " Grade 9 textbook..."
+    );
+
+    /*
+      Create a real link and click it.
+      This is generally more reliable than window.open()
+      when opening external PDF files from Android WebView.
+    */
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.style.display = "none";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  // RESOURCE BUTTONS
+  $$("[data-resource]").forEach((button) => {
+    button.addEventListener("click", function () {
+      const resource = button.dataset.resource;
+
+      if (resource === "Textbook") {
+        openTextbook();
         return;
       }
 
-      const url =
-        "https://raw.githubusercontent.com/" +
-        "rbirmechu-arch/kolobo-education-hub/main/" +
-        encodeURIComponent(filename);
-
-      window.open(url, "_blank");
-
-      if (message) {
-        message.textContent =
-          "Opening " + currentSubject + " Grade 9 textbook...";
+      if (resource === "Short Notes") {
+        showResourceMessage(
+          "Short Notes for Grade 9 " +
+          currentSubject +
+          " are being prepared."
+        );
+        return;
       }
-      return;
-    }
 
-    if (resource === "Short Notes") {
-      if (message) {
-        message.textContent =
-          "Short Notes for " + currentSubject +
-          " are being prepared.";
+      if (resource === "Exercises") {
+        showResourceMessage(
+          "Exercises and answers for Grade 9 " +
+          currentSubject +
+          " are being prepared."
+        );
+        return;
       }
-      return;
-    }
 
-    if (resource === "Exercises") {
-      if (message) {
-        message.textContent =
-          "Exercises for " + currentSubject +
-          " will be added soon.";
-      }
-    }
+      showResourceMessage("This resource is not available yet.");
+    });
   });
-});
 
   // =====================================================
-  // PRACTICE QUIZ
+  // 5. PRACTICE QUIZ
   // =====================================================
 
   const questions = [
@@ -401,7 +492,8 @@ $$("[data-resource]").forEach((button) => {
       question: "Which planet is known as the Red Planet?",
       options: ["Earth", "Mars", "Venus", "Jupiter"],
       answer: 1,
-      explanation: "Mars is called the Red Planet because of its reddish appearance."
+      explanation:
+        "Mars is called the Red Planet because of its reddish appearance."
     },
     {
       question: "What is the value of 12 × 8?",
@@ -413,13 +505,15 @@ $$("[data-resource]").forEach((button) => {
       question: "Which gas do plants absorb during photosynthesis?",
       options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
       answer: 2,
-      explanation: "Plants absorb carbon dioxide during photosynthesis."
+      explanation:
+        "Plants absorb carbon dioxide during photosynthesis."
     },
     {
       question: "What is the chemical symbol for water?",
       options: ["CO2", "H2O", "O2", "NaCl"],
       answer: 1,
-      explanation: "Water contains two hydrogen atoms and one oxygen atom."
+      explanation:
+        "Water contains two hydrogen atoms and one oxygen atom."
     },
     {
       question: "Which continent is Ethiopia located in?",
@@ -509,7 +603,6 @@ $$("[data-resource]").forEach((button) => {
 
     if (selectedIndex === question.answer) {
       quizScore++;
-
       selectedButton.classList.add("correct");
 
       if (feedback) {
@@ -592,19 +685,8 @@ $$("[data-resource]").forEach((button) => {
     renderQuestion();
   });
 
-  // Start quiz when opening Examination Center
-  const examsButton = document.querySelector(
-    '[data-page="examsPage"]'
-  );
-
-  examsButton?.addEventListener("click", function () {
-    quizIndex = 0;
-    quizScore = 0;
-    renderQuestion();
-  });
-
-  // KUTAA 3: RESULTS, PROFILE AND STUDY PLANNER  // =====================================================
-  // RESULTS AND PROGRESS
+  // =====================================================
+  // 6. RESULTS AND PROGRESS
   // =====================================================
 
   function updateResults() {
@@ -632,6 +714,7 @@ $$("[data-resource]").forEach((button) => {
 
     if (results.length === 0) {
       const empty = document.createElement("p");
+
       empty.className = "notice";
       empty.textContent =
         "Complete a practice quiz to see your results here.";
@@ -661,7 +744,7 @@ $$("[data-resource]").forEach((button) => {
   }
 
   // =====================================================
-  // STUDENT PROFILE
+  // 7. STUDENT PROFILE
   // =====================================================
 
   function updateProfile() {
@@ -686,7 +769,7 @@ $$("[data-resource]").forEach((button) => {
   });
 
   // =====================================================
-  // STUDY PLANNER
+  // 8. STUDY PLANNER
   // =====================================================
 
   function renderTasks() {
@@ -699,6 +782,7 @@ $$("[data-resource]").forEach((button) => {
 
     if (tasks.length === 0) {
       const empty = document.createElement("li");
+
       empty.className = "notice";
       empty.textContent =
         "No tasks yet. Add your first study task.";
@@ -719,281 +803,4 @@ $$("[data-resource]").forEach((button) => {
       const date = document.createElement("p");
       date.textContent = task.date;
 
-      details.append(title, date);
-
-      const removeButton = document.createElement("button");
-      removeButton.type = "button";
-      removeButton.className = "task-delete";
-      removeButton.textContent = "Delete";
-      removeButton.setAttribute(
-        "aria-label",
-        "Delete " + task.title
-      );
-
-      removeButton.addEventListener("click", function () {
-        deleteTask(task.id);
-      });
-
-      item.append(details, removeButton);
-      list.appendChild(item);
-    });
-  }
-
-  function deleteTask(id) {
-    const tasks = readData(STORAGE.tasks, []);
-    const updatedTasks = tasks.filter((task) => task.id !== id);
-
-    saveData(STORAGE.tasks, updatedTasks);
-    renderTasks();
-  }
-
-  $("#plannerForm")?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const input = $("#taskInput");
-    const dateInput = $("#taskDate");
-
-    const title = input.value.trim();
-    const date = dateInput.value;
-
-    if (!title || !date) return;
-
-    const tasks = readData(STORAGE.tasks, []);
-
-    tasks.push({
-      id: Date.now(),
-      title,
-      date
-    });
-
-    saveData(STORAGE.tasks, tasks);
-
-    $("#plannerForm").reset();
-    renderTasks();
-  });
-
-  // =====================================================
-  // PROFILE AND PAGE INITIALIZATION
-  // =====================================================
-
-  function initializeApplication() {
-    updateBookGrade();
-    updateResults();
-    renderTasks();
-
-    const user = getCurrentUser();
-
-    if (user) {
-      showDashboard();
-    } else {
-      showPage("welcomePage");
-    }
-  }
-
-  // KUTAA 4: KOLOBO AI, LANGUAGE AND FINAL INITIALIZATION  // =====================================================
-  // KOLOBO AI - OFFLINE DEMO
-  // =====================================================
-
-  const chatMessages = $("#chatMessages");
-  const aiForm = $("#aiForm");
-  const aiInput = $("#aiInput");
-
-  function addChatMessage(message, sender) {
-    if (!chatMessages) return;
-
-    const bubble = document.createElement("p");
-    bubble.className = "chat-bubble " + sender;
-    bubble.textContent = message;
-
-    chatMessages.appendChild(bubble);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-  }
-
-  function getAIResponse(question, subject, language) {
-    const text = question.toLowerCase();
-
-    if (language === "Afaan Oromo") {
-      if (text.includes("hello") || text.includes("akkam")) {
-        return "Akkam! Baga gara Kolobo AI dhuftan. Barnoota kamiin si gargaaruu?";
-      }
-
-      if (subject === "Mathematics") {
-        return "Herregni rakkoo lakkoofsotaa hiikuudha. Gaaffii kee guutuu barreessi; tartiibaan siif ibsa.";
-      }
-
-      if (subject === "Biology") {
-        return "Biology saayinsii lubbu-qabeeyyii qoratuudha. Mata-duree ykn gaaffii kee na gaafadhu.";
-      }
-
-      if (subject === "Chemistry") {
-        return "Chemistry waa'ee wantootaa, caasaa isaanii fi jijjiirama isaanii qorata.";
-      }
-
-      if (subject === "Physics") {
-        return "Physics saayinsii anniisaa, humnaa, sochii fi uumama qoratuudha.";
-      }
-
-      return "Gaaffii kee galatoomi! Ani amma demo offline dha. Deebii sirrii argachuuf gaaffii barnootaa kee bal'inaan barreessi.";
-    }
-
-    if (language === "Amharic") {
-      return "ስለ ጥያቄህ አመሰግናለሁ! ኮሎቦ AI አሁን የሙከራ ስሪት ነው። ጥያቄህን በዝርዝር ጻፍ።";
-    }
-
-    if (text.includes("hello") || text.includes("hi")) {
-      return "Hello! Welcome to Kolobo Education Hub. What subject would you like to study?";
-    }
-
-    if (subject === "Mathematics") {
-      return "Mathematics helps us understand numbers, patterns and problem-solving. Send your full question for a step-by-step explanation.";
-    }
-
-    if (subject === "Biology") {
-      return "Biology is the scientific study of living organisms. Ask me about a biology topic you are studying.";
-    }
-
-    if (subject === "Chemistry") {
-      return "Chemistry studies matter, its properties, composition and changes.";
-    }
-
-    if (subject === "Physics") {
-      return "Physics studies matter, energy, motion and forces.";
-    }
-
-    return "Thank you for your question! Kolobo AI is currently an offline demonstration. A real AI connection has not been activated yet.";
-  }
-
-  aiForm?.addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const question = aiInput?.value.trim();
-
-    if (!question) return;
-
-    const subject = $("#aiSubject")?.value || "General";
-    const language = $("#aiLanguage")?.value || "English";
-
-    addChatMessage(question, "user");
-
-    const response = getAIResponse(
-      question,
-      subject,
-      language
-    );
-
-    addChatMessage(response, "bot");
-
-    aiInput.value = "";
-  });
-
-  $("#clearChatBtn")?.addEventListener("click", function () {
-    if (!chatMessages) return;
-
-    chatMessages.innerHTML = "";
-
-    addChatMessage(
-      "Chat cleared. Ask your next study question!",
-      "bot"
-    );
-  });
-
-  $("#newChatBtn")?.addEventListener("click", function () {
-    if (!chatMessages) return;
-
-    chatMessages.innerHTML = "";
-
-    addChatMessage(
-      "Welcome back to Kolobo AI! What would you like to learn today?",
-      "bot"
-    );
-  });
-
-  // =====================================================
-  // LANGUAGE SYSTEM
-  // =====================================================
-
-  const translations = {
-    en: {
-      welcomeText: "Your learning journey starts here.",
-      getStarted: "Get Started →",
-      authSubtitle: "Sign in or create your student account",
-      welcomeBack: "Welcome back",
-      loginHint: "Enter your account details to continue.",
-      password: "Password",
-      login: "Login",
-      createAccount: "Create account",
-      signupHint: "Set up your student profile on this device.",
-      fullName: "Full name",
-      grade: "Grade",
-      learningCenter: "Learning Center",
-      books: "Books Library",
-      exams: "Quiz & Exams",
-      results: "Results & Progress",
-      profile: "Profile",
-      back: "Back"
-    },
-
-    om: {
-      welcomeText: "Imalli barnootaa kee asitti jalqaba.",
-      getStarted: "Jalqabi →",
-      authSubtitle: "Seeni ykn herrega barataa uumi",
-      welcomeBack: "Baga deebite",
-      loginHint: "Itti fufuuf odeeffannoo herrega kee galchi.",
-      password: "Jecha iccitii",
-      login: "Seeni",
-      createAccount: "Herrega uumi",
-      signupHint: "Odeeffannoo barataa kee galchi.",
-      fullName: "Maqaa guutuu",
-      grade: "Kutaa",
-      learningCenter: "Wiirtuu Barnootaa",
-      books: "Kuusaa Kitaabotaa",
-      exams: "Qormaataa fi Shaakala",
-      results: "Bu'aa fi Guddina",
-      profile: "Piroofaayilii",
-      back: "Duubatti"
-    },
-
-    am: {
-      welcomeText: "የትምህርት ጉዞዎ እዚህ ይጀምራል።",
-      getStarted: "ይጀምሩ →",
-      authSubtitle: "ይግቡ ወይም የተማሪ መለያ ይፍጠሩ",
-      welcomeBack: "እንኳን ደህና መጡ",
-      loginHint: "ለመቀጠል የመለያ መረጃዎን ያስገቡ።",
-      password: "የይለፍ ቃል",
-      login: "ግባ",
-      createAccount: "መለያ ፍጠር",
-      signupHint: "የተማሪ መገለጫዎን ያዘጋጁ።",
-      fullName: "ሙሉ ስም",
-      grade: "ክፍል",
-      learningCenter: "የትምህርት ማዕከል",
-      books: "የመጽሐፍት ቤተ-መዝገብ",
-      exams: "ፈተናዎች",
-      results: "ውጤት እና እድገት",
-      profile: "መገለጫ",
-      back: "ተመለስ"
-    }
-  };
-
-  function changeLanguage(language) {
-    const dictionary = translations[language] || translations.en;
-
-    $$("[data-i18n]").forEach((element) => {
-      const key = element.dataset.i18n;
-
-      if (dictionary[key]) {
-        element.textContent = dictionary[key];
-      }
-    });
-  }
-
-  $("#languageSelect")?.addEventListener("change", function () {
-    changeLanguage(this.value);
-  });
-
-  // =====================================================
-  // FINAL APPLICATION START
-  // =====================================================
-
-  initializeApplication();
-
-});
+      details.append(title, dat
